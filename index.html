@@ -467,5 +467,102 @@ const shd=document.getElementById("shoppingContainer");shd.innerHTML="";if(!shop
   render();
 })();
 </script>
+
+<style>
+  .sp-howto-card { background: var(--card,#1e293b); border: 1px solid var(--border,#334155); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  .sp-howto-card h2 { margin: 0 0 6px; font-size: 18px; color: var(--text,#f8fafc); }
+  .sp-howto-card p.sub { margin: 0 0 14px; color: var(--muted,#94a3b8); font-size: 13px; }
+  .sp-howto-step { margin: 0; padding-left: 18px; line-height: 1.65; font-size: 13.5px; color: var(--text,#f8fafc); }
+  .sp-howto-step li { margin-bottom: 6px; }
+  .sp-kbd { padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.08); border: 1px solid var(--border,#334155); font-family: monospace; font-size: 12px; }
+</style>
+<script>
+(function(){
+  const tabBar = document.querySelector(".sp-tabs");
+  const grid = document.querySelector(".grid-2") || document.body;
+  if (!tabBar || document.getElementById("howtoSection")) return;
+
+  // Create dedicated How-To Guide section
+  const sec = document.createElement("section");
+  sec.id = "howtoSection";
+  sec.className = "card sp-howto-card sp-hidden-tab";
+  sec.innerHTML = `
+    <h2>📖 How to Use Smart Pantry & Meal Planner</h2>
+    <p class="sub">Everything runs locally in your browser—your pantry items and custom recipes auto-save automatically.</p>
+
+    <details class="sp-accordion" open>
+      <summary>1️⃣ Step 1: Track What's in Your Kitchen (🥫 My Pantry)</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>Quick-Add Staples:</strong> Expand <em>⚡ Quick-Add Pantry Staples</em> and click any ingredient pill to toggle it in or out of stock.</li>
+          <li><strong>Add Custom Items:</strong> Type any ingredient in the top box and press <span class="sp-kbd">Enter</span> (or click <strong>Add</strong>).</li>
+          <li><strong>Filter, Sort & Clean Up:</strong> Use the search box and sort dropdown (<em>A → Z, Z → A, Recent First</em>) to scan your stock or delete used items.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sp-accordion" open>
+      <summary>2️⃣ Step 2: Pick & Scale Crock-Pot Meals (🍲 Crock-Pot Recipes)</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>Automatic Readiness Matching:</strong> Recipes automatically sort by <em>Fewest Missing Ingredients</em> based on what is currently in your pantry.</li>
+          <li><strong>Filter & Collapse:</strong> Filter by keyword or click <strong>✅ Ready Now</strong> / <strong>🟡 Missing ≤2</strong>. Click any recipe header (or <strong>↕ Expand / Collapse All</strong>) to fold cards open or closed.</li>
+          <li><strong>Scale Batches (1x / 2x / 3x):</strong> Change the <strong>Batch</strong> selector at the top right to automatically recalculate exact ingredient measurements.</li>
+          <li><strong>Expand Your Cookbook:</strong> Click <strong>+ Expand (+8 Bonus Crock-Pot Meals)</strong> to double your built-in recipes to 16, or paste custom recipe arrays via <strong>📥 Import JSON Pack</strong>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sp-accordion" open>
+      <summary>3️⃣ Step 3: Build an Aisle-Sorted Grocery List (🛒 Shopping List)</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>One-Click Missing Ingredients:</strong> Inside any recipe card, click <strong>+ Add Missing to List</strong> to send only the ingredients you don't have straight to your shopping list.</li>
+          <li><strong>Aisle Grouping & Quick-Add:</strong> Items group automatically by grocery aisle (<em>Produce, Meat & Dairy, Canned & Dry Goods, Sauces & Spices</em>). Add extra items manually, filter, sort, or delete rows anytime.</li>
+          <li><strong>Check Off & Restock:</strong> Check off items as you shop, then move purchased items directly back into <strong>My Pantry</strong>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sp-accordion">
+      <summary>4️⃣ Step 4: Leftover Chef AI & Sharing / Backups (👨‍🍳)</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>How Leftover Chef Works:</strong> When <a href="https://ollama.com" target="_blank" rel="noopener" style="color:var(--accent,#38bdf8);">Ollama</a> is running locally on your computer (<span class="sp-kbd">localhost:11434</span>), the <strong>👨‍🍳 Leftover Chef (AI)</strong> tab appears automatically and invents 2 custom recipes using only your in-stock pantry items.</li>
+          <li><strong>No Ollama Needed to Share:</strong> If Ollama isn't running, the AI tab stays cleanly hidden so friends or mobile users never see an error.</li>
+          <li><strong>Backup & Transfer:</strong> Use <strong>Export JSON</strong> and <strong>Import JSON</strong> in the top header anytime to back up or move your pantry and custom recipes between devices.</li>
+        </ul>
+      </div>
+    </details>
+  `;
+  grid.appendChild(sec);
+
+  // Wire How-To tab into the sticky navigation bar
+  const howBtn = document.createElement("button");
+  howBtn.type = "button";
+  howBtn.className = "sp-tab-btn";
+  howBtn.dataset.tab = "howto";
+  howBtn.textContent = "📖 How-To Guide";
+
+  const allBtn = tabBar.querySelector('[data-tab="all"]');
+  if (allBtn) tabBar.insertBefore(howBtn, allBtn);
+  else tabBar.appendChild(howBtn);
+
+  // Hook into tab clicks so How-To shows/hides cleanly alongside other tabs
+  tabBar.addEventListener("click", e => {
+    const btn = e.target.closest(".sp-tab-btn");
+    if (!btn) return;
+    const key = btn.dataset.tab;
+    if (key === "howto") {
+      tabBar.querySelectorAll(".sp-tab-btn").forEach(b => b.classList.toggle("active", b === howBtn));
+      document.querySelectorAll("section.card").forEach(s => s.classList.toggle("sp-hidden-tab", s !== sec));
+    } else if (key === "all") {
+      sec.classList.remove("sp-hidden-tab");
+    } else {
+      sec.classList.add("sp-hidden-tab");
+    }
+  });
+})();
+</script>
 </body>
 </html>
