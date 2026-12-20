@@ -675,5 +675,40 @@ const shd=document.getElementById("shoppingContainer");shd.innerHTML="";if(!shop
   targetRow.appendChild(pdfBtn);
 })();
 </script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  button, select, input { font-family: inherit; }
+  .sp-tab-btn, .sp-pill, .sp-sec-toggle, .sp-rec-toggle { min-height: 36px; touch-action: manipulation; }
+  @media (max-width: 640px) {
+    body { padding: 10px 10px 56px !important; }
+    .sp-tabs { gap: 6px; padding: 8px; top: 4px; }
+    .sp-tab-btn { padding: 8px 10px; font-size: 12.5px; flex: 1 1 auto; justify-content: center; }
+    .sp-filter-bar { flex-direction: column; align-items: stretch; }
+    .sp-filter-bar input, .sp-filter-bar select, .sp-filter-bar button { width: 100% !important; max-width: 100% !important; }
+  }
+</style>
+<script>
+(function finalizeProduction(){
+  // Ensure Ctrl+P / Cmd+P always triggers the 1-page grocery PDF layout
+  window.addEventListener("beforeprint", () => {
+    const pdfBtn = document.getElementById("btnExportShopPdf");
+    const sheet = document.getElementById("spPrintSheet");
+    if (pdfBtn && sheet && !sheet.innerHTML.trim() && Array.isArray(shoppingList) && shoppingList.length) {
+      pdfBtn.click();
+    }
+  });
+
+  // Scroll smoothly to top when switching main navigation tabs on mobile
+  const tabBar = document.querySelector(".sp-tabs");
+  if (tabBar) {
+    tabBar.addEventListener("click", e => {
+      if (e.target.closest(".sp-tab-btn") && window.scrollY > 120) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>
