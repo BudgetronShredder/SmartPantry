@@ -531,16 +531,49 @@ const rd=document.getElementById("recipesContainer");rd.innerHTML="";recipes.map
     <h2>📖 How to Use Smart Pantry & Meal Planner</h2>
     <p class="sub">Everything runs locally in your browser—your pantry items and custom recipes auto-save automatically.</p>
 
+        <details class="sp-accordion" open>
+      <summary>Step 1: Stock Your Pantry (My Pantry Tab)</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>Quick-Add Pantry Staples:</strong> Open <strong>My Pantry</strong> and tap any staple chip (Meat, Produce, Dairy, Pantry, Spices, or <em>Suggested from Your Recipes</em>) to toggle it in or out of stock.</li>
+          <li><strong>Custom Items &amp; Permanent Staples:</strong> Use the top input bar to add one-off ingredients, or use the bottom <strong>+ Save Staple / - Remove Staple</strong> bar to permanently customize your quick-add buttons.</li>
+          <li><strong>Manage Large Inventories:</strong> Expand <strong>Current Pantry Inventory</strong> to see your live stock count in a scrollable pill grid, filter items by name, sort A–Z / Z–A / Recent, or click <strong>×</strong> on any pill to remove it.</li>
+        </ul>
+      </div>
+    </details>
+
     <details class="sp-accordion" open>
-  <summary>Step 4: Backups, Sharing &amp; Local AI</summary>
-  <div class="sp-accordion-body">
-    <ul class="sp-howto-step">
-      <li><strong>Save or Transfer Your Kitchen Data:</strong> Click <strong>Export JSON</strong> in the top-right header to download a backup of your pantry, custom staples, recipes, leftovers, and shopping list.</li>
-      <li><strong>Restore Anytime:</strong> Click <strong>Import JSON</strong> to load a saved backup file on any browser or device.</li>
-      <li><strong>Shareable Link:</strong> Your pantry and recipes save automatically in your browser's local storage—anyone you share the link with gets a clean, private starter pantry with zero popups.</li>
-    </ul>
-  </div>
-</details>
+      <summary>Step 2: Match &amp; Plan Meals (Crock-Pot Recipes Tab)</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>Filter by Readiness:</strong> Use the filter pills to view <strong>All</strong> recipes, <strong>Ready Now</strong> (0 missing ingredients), <strong>Almost Ready</strong> (1–2 missing), or search by recipe/ingredient name.</li>
+          <li><strong>Add Missing Ingredients:</strong> Click <strong>+ Add Missing to Shopping List</strong> on any recipe card to send only the ingredients you don't already have straight to your shopping list.</li>
+          <li><strong>Custom Recipes &amp; Core Reset:</strong> Click <strong>+ Add Custom Recipe</strong> to save your own slow-cooker meals, or use <strong>Wipe &amp; Reset to Core 8</strong> anytime to restore the original 8 starter recipes.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sp-accordion" open>
+      <summary>Step 3: Shop by Aisle &amp; Use Leftovers (Shopping List &amp; AI Tabs)</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>Aisle-Grouped Shopping List:</strong> Open <strong>Shopping List</strong> to see missing items automatically sorted by grocery aisle, check items off as you shop, or move purchased items straight into your pantry.</li>
+          <li><strong>Leftover Chef (Local AI):</strong> Open <strong>Leftover Chef (AI)</strong> to generate 2 quick meal ideas from your current stock using a local <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> instance (e.g., <code>llama3.2</code>) running on your machine.</li>
+          <li><strong>All Sections View:</strong> Click <strong>All Sections</strong> in the navigation bar whenever you want to view every panel on one continuous page.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sp-accordion" open>
+      <summary>Step 4: Backups, Sharing &amp; Offline Privacy</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>Save or Transfer Your Kitchen Data:</strong> Click <strong>Export JSON</strong> in the top-right header to download a full backup of your pantry, custom staples, recipes, leftovers, and shopping list.</li>
+          <li><strong>Restore Anytime:</strong> Click <strong>Import JSON</strong> to load a saved backup file on any browser or device.</li>
+          <li><strong>Private &amp; Shareable Link:</strong> Everything saves automatically in your browser's <code>localStorage</code>—anyone you share the link with starts with a clean, private starter pantry with zero accounts or popups.</li>
+        </ul>
+      </div>
+    </details>
   `;
   grid.appendChild(sec);
 
