@@ -168,9 +168,237 @@ const shd=document.getElementById("shoppingContainer");shd.innerHTML="";if(!shop
   })();
     })();
 </script>
+
+<style>
+  body { max-width: 960px !important; margin: 0 auto !important; padding: 16px 18px 64px !important; }
+  header { flex-wrap: wrap !important; gap: 12px !important; margin-bottom: 14px !important; }
+  .grid-2 { display: block !important; }
+  section.card { width: 100% !important; max-width: 100% !important; margin: 0 0 18px 0 !important; box-sizing: border-box !important; }
+  .sp-tabs { position: sticky; top: 8px; z-index: 100; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; margin: 0 0 18px 0; background: rgba(15,23,42,0.96); backdrop-filter: blur(12px); border: 1px solid var(--border,#334155); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  .sp-tab-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: var(--muted,#94a3b8); font-weight: 700; font-size: 13.5px; cursor: pointer; transition: all 0.15s; }
+  .sp-tab-btn:hover { background: rgba(255,255,255,0.09); color: var(--text,#f8fafc); }
+  .sp-tab-btn.active { background: var(--blue,#3b82f6); border-color: var(--blue,#3b82f6); color: #fff; box-shadow: 0 3px 12px rgba(59,130,246,0.4); }
+  .sp-badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(0,0,0,0.3); }
+  .sp-hidden-tab { display: none !important; }
+  .sp-card-collapsed > *:not(:first-child) { display: none !important; }
+  .sp-sec-toggle { margin-left: auto; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border,#334155); background: rgba(255,255,255,0.05); color: var(--muted,#94a3b8); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .sp-sec-toggle:hover { color: var(--text,#f8fafc); border-color: var(--accent,#38bdf8); }
+  .sp-accordion { border: 1px solid var(--border,#334155); border-radius: 10px; background: rgba(255,255,255,0.02); margin: 12px 0; overflow: hidden; }
+  .sp-accordion > summary { list-style: none; cursor: pointer; padding: 10px 14px; font-weight: 700; font-size: 13px; color: var(--accent,#38bdf8); display: flex; align-items: center; justify-content: space-between; user-select: none; background: rgba(255,255,255,0.025); }
+  .sp-accordion > summary::-webkit-details-marker { display: none; }
+  .sp-accordion > summary::after { content: "▾"; font-size: 14px; transition: transform 0.2s; }
+  .sp-accordion:not([open]) > summary::after { transform: rotate(-90deg); }
+  .sp-accordion-body { padding: 12px 14px; border-top: 1px solid var(--border,#334155); }
+  .sp-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; padding: 10px 12px; background: rgba(15,23,42,0.6); border: 1px solid var(--border,#334155); border-radius: 10px; }
+  .sp-filter-bar input, .sp-filter-bar select { flex: 1; min-width: 155px; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border,#334155); background: var(--bg,#0f172a); color: var(--text,#f8fafc); font-size: 13px; }
+  .sp-pill { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border,#334155); background: transparent; color: var(--muted,#94a3b8); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .sp-pill.active { background: var(--accent,#10b981); color: #06281e; border-color: var(--accent,#10b981); }
+  .sp-del-btn { padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(239,68,68,0.55); background: rgba(239,68,68,0.14); color: #fca5a5; font-size: 11.5px; font-weight: 600; cursor: pointer; margin-left: auto; }
+</style>
+<script>
+(function(){
+  let recQ = "", recMode = "all", recSort = "missing", pantrySort = "az", shopQ = "", shopSort = "unchecked";
+  const wrapAcc = (el, title, open) => {
+    if (!el || el.closest(".sp-accordion")) return;
+    const det = document.createElement("details"); det.className = "sp-accordion"; if (open) det.open = true;
+    const sum = document.createElement("summary"); sum.textContent = title;
+    const body = document.createElement("div"); body.className = "sp-accordion-body";
+    el.parentNode.insertBefore(det, el); body.appendChild(el); det.append(sum, body);
+  };
+
+  // Locate the 4 exact section.card panels
+  const cards = Array.from(document.querySelectorAll("section.card"));
+  const pPanel = cards.find(s => s.querySelector("#pantryList"));
+  const cPanel = cards.find(s => s.querySelector("#ollamaModel"));
+  const rPanel = cards.find(s => s.querySelector("#recipesContainer"));
+  const sPanel = cards.find(s => s.querySelector("#shoppingContainer"));
+
+  // Make every main section.card collapsible via a header toggle button
+  cards.forEach(sec => {
+    const hdr = sec.firstElementChild;
+    if (!hdr || hdr.querySelector(".sp-sec-toggle")) return;
+    if (getComputedStyle(hdr).display !== "flex") {
+      hdr.style.display = "flex"; hdr.style.alignItems = "center"; hdr.style.justifyContent = "space-between"; hdr.style.gap = "8px";
+    }
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "sp-sec-toggle"; btn.textContent = "▾ Collapse";
+    btn.onclick = e => { e.stopPropagation(); const col = sec.classList.toggle("sp-card-collapsed"); btn.textContent = col ? "▸ Expand" : "▾ Collapse"; };
+    hdr.appendChild(btn);
+  });
+
+  // Build Sticky Navigation Bar right after <header>
+  const headerEl = document.querySelector("header");
+  const tabBar = document.createElement("nav"); tabBar.className = "sp-tabs";
+  const tabs = [
+    { key: "recipes", label: "🍲 Crock-Pot Recipes", panel: rPanel, badge: "badgeRecipes" },
+    { key: "pantry", label: "🥫 My Pantry", panel: pPanel, badge: "badgePantry" },
+    { key: "shopping", label: "🛒 Shopping List", panel: sPanel, badge: "badgeShop" }
+  ];
+  if (cPanel) tabs.push({ key: "chef", label: "👨‍🍳 Leftover Chef (AI)", panel: cPanel, isChef: true });
+
+  const switchTab = key => {
+    tabBar.querySelectorAll(".sp-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === key));
+    if (key === "all") {
+      cards.forEach(s => { if (s === cPanel && tabBar.querySelector('[data-tab="chef"]')?.style.display === "none") return; s.classList.remove("sp-hidden-tab"); });
+    } else {
+      tabs.forEach(t => { if (t.panel) t.panel.classList.toggle("sp-hidden-tab", t.key !== key); });
+    }
+  };
+
+  tabs.forEach(t => {
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "sp-tab-btn"; btn.dataset.tab = t.key; btn.textContent = t.label + " ";
+    if (t.badge) { const sp = document.createElement("span"); sp.id = t.badge; sp.className = "sp-badge"; sp.textContent = "0"; btn.appendChild(sp); }
+    if (t.isChef) btn.style.display = "none";
+    btn.onclick = () => switchTab(t.key);
+    tabBar.appendChild(btn);
+  });
+  const allBtn = document.createElement("button"); allBtn.type = "button"; allBtn.className = "sp-tab-btn"; allBtn.dataset.tab = "all"; allBtn.textContent = "📚 All Sections"; allBtn.style.marginLeft = "auto";
+  allBtn.onclick = () => switchTab("all");
+  tabBar.appendChild(allBtn);
+
+  if (headerEl && headerEl.parentNode) headerEl.parentNode.insertBefore(tabBar, headerEl.nextSibling);
+
+  // Recipes Filter + Sort + Collapsible New Recipe Form
+  const recipesEl = document.getElementById("recipesContainer");
+  if (recipesEl) {
+    const bar = document.createElement("div"); bar.className = "sp-filter-bar";
+    const inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "🔍 Filter recipes by name or ingredient...";
+    inp.oninput = () => { recQ = inp.value.trim().toLowerCase(); render(); };
+    const pill = (txt, val) => {
+      const p = document.createElement("button"); p.type = "button"; p.className = "sp-pill" + (recMode === val ? " active" : ""); p.textContent = txt;
+      p.onclick = () => { recMode = val; bar.querySelectorAll(".sp-pill").forEach(x => x.classList.remove("active")); p.classList.add("active"); render(); };
+      return p;
+    };
+    const rSel = document.createElement("select");
+    [["missing","Sort: Fewest Missing"], ["az","Sort: Name (A → Z)"], ["za","Sort: Name (Z → A)"], ["time","Sort: Fastest Cook"]].forEach(([v,t]) => { const o=document.createElement("option"); o.value=v; o.textContent=t; rSel.appendChild(o); });
+    rSel.onchange = () => { recSort = rSel.value; render(); };
+    bar.append(inp, pill("All", "all"), pill("✅ Ready Now", "ready"), pill("🟡 Missing ≤2", "almost"), rSel);
+    recipesEl.parentNode.insertBefore(bar, recipesEl);
+
+    const nrf = document.getElementById("newRecipeForm");
+    if (nrf) { nrf.style.display = "block"; wrapAcc(nrf, "➕ Add Custom Recipe", false); }
+  }
+
+  // Pantry Sort + Collapsible Inventory & Staples
+  const pFilter = document.getElementById("pantryFilter");
+  if (pFilter && pFilter.parentElement) {
+    const pSel = document.createElement("select");
+    pSel.style.cssText = "padding:5px 8px;border-radius:7px;border:1px solid var(--border,#334155);background:var(--bg,#0f172a);color:var(--text,#f8fafc);font-size:12.5px;";
+    [["az","Sort: A → Z"], ["za","Sort: Z → A"], ["recent","Sort: Recent First"]].forEach(([v,t]) => { const o=document.createElement("option"); o.value=v; o.textContent=t; pSel.appendChild(o); });
+    pSel.onchange = () => { pantrySort = pSel.value; render(); };
+    pFilter.parentElement.insertBefore(pSel, pFilter.nextSibling);
+  }
+  const pantryEl = document.getElementById("pantryList");
+  if (pantryEl) wrapAcc(pantryEl, "📦 Current Pantry Inventory (Click to Collapse/Expand)", true);
+  const staplesEl = document.getElementById("staplesContainer");
+  if (staplesEl) wrapAcc(staplesEl, "⚡ Quick-Add Pantry Staples", false);
+
+  // Shopping Filter + Sort + Quick-Add
+  const shopEl = document.getElementById("shoppingContainer");
+  if (shopEl) {
+    const sBar = document.createElement("div"); sBar.className = "sp-filter-bar";
+    const sf = document.createElement("input"); sf.type = "search"; sf.placeholder = "🔍 Filter shopping list...";
+    sf.oninput = () => { shopQ = sf.value.trim().toLowerCase(); render(); };
+    const sa = document.createElement("input"); sa.type = "text"; sa.placeholder = "➕ Add item...";
+    const sel = document.createElement("select");
+    ["Produce", "Meat & Dairy", "Canned & Dry Goods", "Sauces & Spices"].forEach(a => { const o=document.createElement("option"); o.value=a; o.textContent=a; sel.appendChild(o); });
+    const sSort = document.createElement("select");
+    [["unchecked","Sort: Unchecked First"], ["az","Sort: A → Z"], ["za","Sort: Z → A"]].forEach(([v,t]) => { const o=document.createElement("option"); o.value=v; o.textContent=t; sSort.appendChild(o); });
+    sSort.onchange = () => { shopSort = sSort.value; render(); };
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "primary"; btn.textContent = "Add";
+    const doAdd = () => { const v = sa.value.trim(); if (!v) return; shoppingList.push({ name: v, aisle: sel.value, checked: false }); sa.value = ""; if (typeof saveAll === "function") saveAll(); render(); };
+    btn.onclick = doAdd; sa.onkeydown = e => { if (e.key === "Enter") doAdd(); };
+    sBar.append(sf, sa, sel, sSort, btn);
+    shopEl.parentNode.insertBefore(sBar, shopEl);
+  }
+
+  const parseHours = str => { const m = (str || "").match(/(\d+(?:\.\d+)?)\s*hr/i); return m ? parseFloat(m[1]) : 99; };
+
+  const baseRender = render;
+  render = function() {
+    baseRender();
+    const bR = document.getElementById("badgeRecipes"), bP = document.getElementById("badgePantry"), bS = document.getElementById("badgeShop");
+    if (bR) bR.textContent = recipes.length; if (bP) bP.textContent = pantry.size; if (bS) bS.textContent = shoppingList.length;
+
+    const rc = document.getElementById("recipesContainer");
+    if (rc) {
+      const rCards = Array.from(rc.querySelectorAll(".recipe-card"));
+      const enriched = rCards.map(c => {
+        const title = (c.querySelector(".recipe-header strong")?.textContent || "").trim();
+        const rObj = recipes.find(r => r.name === title) || { name: title, ingredients: [], timeTemp: "" };
+        const miss = rObj.ingredients.filter(i => !pantry.has(norm(i))).length;
+        return { el: c, r: rObj, miss };
+      });
+      enriched.sort((a, b) => {
+        if (recSort === "az") return a.r.name.localeCompare(b.r.name);
+        if (recSort === "za") return b.r.name.localeCompare(a.r.name);
+        if (recSort === "time") return parseHours(a.r.timeTemp) - parseHours(b.r.timeTemp);
+        return a.miss - b.miss;
+      });
+      enriched.forEach(x => {
+        const mTxt = !recQ || x.r.name.toLowerCase().includes(recQ) || x.r.ingredients.some(i => i.toLowerCase().includes(recQ));
+        const mRdy = recMode === "all" || (recMode === "ready" && x.miss === 0) || (recMode === "almost" && x.miss > 0 && x.miss <= 2);
+        x.el.style.display = (mTxt && mRdy) ? "" : "none";
+        rc.appendChild(x.el);
+      });
+    }
+
+    const pl = document.getElementById("pantryList");
+    if (pl) {
+      const tags = Array.from(pl.querySelectorAll(".tag"));
+      if (tags.length > 1) {
+        const orderArr = Array.from(pantry);
+        tags.sort((a, b) => {
+          const ta = (a.querySelector("span")?.textContent || "").trim();
+          const tb = (b.querySelector("span")?.textContent || "").trim();
+          if (pantrySort === "za") return tb.localeCompare(ta);
+          if (pantrySort === "recent") return orderArr.indexOf(tb) - orderArr.indexOf(ta);
+          return ta.localeCompare(tb);
+        });
+        tags.forEach(t => pl.appendChild(t));
+      }
+    }
+
+    if (shopEl) {
+      Array.from(shopEl.querySelectorAll(".aisle-block")).forEach(block => {
+        const title = (block.querySelector(".aisle-title") || {}).textContent || "Items";
+        const rows = Array.from(block.querySelectorAll(".shop-item"));
+        rows.sort((a, b) => {
+          const ca = a.querySelector("input[type=checkbox]")?.checked ? 1 : 0;
+          const cb = b.querySelector("input[type=checkbox]")?.checked ? 1 : 0;
+          const ta = (a.querySelector("span")?.textContent || "").trim();
+          const tb = (b.querySelector("span")?.textContent || "").trim();
+          if (shopSort === "unchecked" && ca !== cb) return ca - cb;
+          if (shopSort === "za") return tb.localeCompare(ta);
+          return ta.localeCompare(tb);
+        });
+        let vis = 0;
+        rows.forEach(row => {
+          const txt = (row.querySelector("span")?.textContent || row.textContent || "").trim();
+          const show = !shopQ || txt.toLowerCase().includes(shopQ);
+          row.style.display = show ? "flex" : "none";
+          if (show) vis++;
+          if (!row.querySelector(".sp-del-btn")) {
+            const del = document.createElement("button"); del.type = "button"; del.className = "sp-del-btn"; del.textContent = "Delete";
+            del.onclick = e => { e.stopPropagation(); const i = shoppingList.findIndex(s => s.name === txt && s.aisle === title); if (i > -1) shoppingList.splice(i, 1); if (typeof saveAll === "function") saveAll(); render(); };
+            row.appendChild(del);
+          }
+        });
+        const det = document.createElement("details"); det.className = "sp-accordion"; det.open = true; det.style.display = vis > 0 ? "" : "none";
+        const sum = document.createElement("summary"); sum.textContent = title + " (" + vis + ")";
+        const body = document.createElement("div"); body.className = "sp-accordion-body";
+        rows.forEach(r => body.appendChild(r)); det.append(sum, body); block.replaceWith(det);
+      });
+    }
+  };
+
+  (async () => {
+    const cBtn = tabBar.querySelector('[data-tab="chef"]'); if (!cBtn) return;
+    try { const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 900); const res = await fetch("http://localhost:11434/api/tags", { signal: ctrl.signal }); clearTimeout(t); if (res.ok) cBtn.style.display = "inline-flex"; } catch (_) {}
+  })();
+
+  switchTab("recipes");
+  render();
+})();
+</script>
 </body>
 </html>
-
-
-
-
