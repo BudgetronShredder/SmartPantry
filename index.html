@@ -400,5 +400,72 @@ const shd=document.getElementById("shoppingContainer");shd.innerHTML="";if(!shop
   render();
 })();
 </script>
+
+<style>
+  .recipe-card.sp-rec-collapsed > *:not(:first-child) { display: none !important; }
+  .sp-rec-toggle { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border,#334155); background: rgba(255,255,255,0.06); color: var(--accent,#38bdf8); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .sp-rec-toggle:hover { background: rgba(56,189,248,0.16); }
+</style>
+<script>
+(function(){
+  const collapsedRecs = new Set();
+  let initializedDefault = false;
+
+  // Add Expand All / Collapse All buttons to the Recipes filter bar
+  const recBar = document.querySelector("#recipesContainer")?.parentElement?.querySelector(".sp-filter-bar");
+  if (recBar && !recBar.querySelector("#btnToggleAllRecs")) {
+    const btnAll = document.createElement("button");
+    btnAll.id = "btnToggleAllRecs";
+    btnAll.type = "button";
+    btnAll.className = "sp-pill";
+    btnAll.textContent = "↕ Expand / Collapse All";
+    btnAll.onclick = () => {
+      const anyOpen = recipes.some(r => !collapsedRecs.has(r.id));
+      if (anyOpen) recipes.forEach(r => collapsedRecs.add(r.id));
+      else collapsedRecs.clear();
+      render();
+    };
+    recBar.appendChild(btnAll);
+  }
+
+  const prevRender = render;
+  render = function() {
+    prevRender();
+    // Collapse all recipe cards by default on initial load so the list stays scannable
+    if (!initializedDefault && Array.isArray(recipes) && recipes.length) {
+      recipes.forEach(r => collapsedRecs.add(r.id));
+      initializedDefault = true;
+    }
+
+    document.querySelectorAll("#recipesContainer .recipe-card").forEach(card => {
+      const hdr = card.querySelector(".recipe-header") || card.firstElementChild;
+      if (!hdr) return;
+      const title = (hdr.querySelector("strong")?.textContent || "").trim();
+      const rObj = recipes.find(r => r.name === title);
+      const rid = rObj ? rObj.id : title;
+
+      const isCollapsed = collapsedRecs.has(rid);
+      card.classList.toggle("sp-rec-collapsed", isCollapsed);
+
+      let btn = hdr.querySelector(".sp-rec-toggle");
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sp-rec-toggle";
+        hdr.appendChild(btn);
+        hdr.style.cursor = "pointer";
+        hdr.onclick = e => {
+          if (e.target.closest("button") && e.target !== btn) return;
+          if (collapsedRecs.has(rid)) collapsedRecs.delete(rid);
+          else collapsedRecs.add(rid);
+          render();
+        };
+      }
+      btn.textContent = isCollapsed ? "▸ Expand" : "▾ Collapse";
+    });
+  };
+  render();
+})();
+</script>
 </body>
 </html>
