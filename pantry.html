@@ -1,0 +1,2762 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Smart Pantry & Meal Planner</title><style>:root{--bg:#14171a;--card:#1f2428;--border:#2f363d;--text:#f0f3f6;--muted:#9da7b1;--accent:#3fb950;--accent-dim:rgba(63,185,80,0.16);--warn:#d29922;--warn-dim:rgba(210,153,34,0.16);--blue:#58a6ff;--purple:#bc8cff;}*{box-sizing:border-box;}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:16px;max-width:1120px;margin-inline:auto;}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:12px;}h1{margin:0;font-size:1.4rem;}.sub{color:var(--muted);font-size:0.88rem;}.grid-2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}@media(max-width:820px){.grid-2{grid-template-columns:1fr;}}.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;}.card h2{margin:0 0 10px 0;font-size:1.1rem;}.input-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}input,select,textarea{flex:1;min-width:140px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:0.92rem;font-family:inherit;}button{background:var(--card);color:var(--text);border:1px solid var(--border);padding:7px 11px;border-radius:8px;cursor:pointer;font-size:0.85rem;}button:hover{border-color:var(--muted);}button.primary{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:600;}button.ai-btn{background:rgba(188,140,255,0.16);border-color:var(--purple);color:var(--text);font-weight:600;}.staple-group{margin-bottom:10px;}.staple-label{font-size:0.76rem;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}.chip-grid,.pantry-tags{display:flex;flex-wrap:wrap;gap:6px;}.chip{padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:0.84rem;}.chip.in-stock,.tag{background:var(--accent-dim);border:1px solid var(--accent);color:var(--text);}.tag{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;font-size:0.84rem;}.recipe-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;}.recipe-card.ready{border-left:4px solid var(--accent);}.recipe-card.almost{border-left:4px solid var(--warn);}.recipe-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}.badge{font-size:0.75rem;padding:2px 8px;border-radius:999px;font-weight:600;}.badge.ready{background:var(--accent-dim);color:var(--accent);}.badge.almost{background:var(--warn-dim);color:var(--warn);}.ing-list{font-size:0.85rem;line-height:1.5;margin-bottom:8px;}.ing-have{color:var(--accent);}.ing-miss{color:#ff7b72;font-weight:500;}.steps-box{margin-top:8px;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:8px;white-space:pre-wrap;font-size:0.86rem;line-height:1.5;}.aisle-block{margin-bottom:12px;}.aisle-title{font-size:0.8rem;font-weight:700;color:var(--blue);text-transform:uppercase;margin-bottom:4px;}.shop-item{display:flex;align-items:center;padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;margin-bottom:4px;font-size:0.9rem;}.shop-item.checked span{text-decoration:line-through;color:var(--muted);}.ai-output{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:10px;white-space:pre-wrap;font-size:0.9rem;}  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style><style>
+  body { max-width: 960px !important; margin: 0 auto !important; padding: 16px 18px 60px !important; }
+  header { flex-wrap: wrap !important; gap: 12px !important; margin-bottom: 14px !important; }
+  .grid-2 { display: block !important; }
+  section.card { width: 100% !important; max-width: 100% !important; margin: 0 0 18px 0 !important; box-sizing: border-box !important; }
+  .sp-tabs { position: sticky; top: 8px; z-index: 100; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; margin: 0 0 18px 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border: 1px solid var(--border, #334155); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  .sp-tab-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: var(--muted, #94a3b8); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.15s ease; }
+  .sp-tab-btn:hover { background: rgba(255,255,255,0.09); color: var(--text, #f8fafc); }
+  .sp-tab-btn.active { background: var(--blue, #3b82f6); border-color: var(--blue, #3b82f6); color: #fff; box-shadow: 0 3px 12px rgba(59,130,246,0.4); }
+  .sp-badge { padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: rgba(0,0,0,0.3); color: inherit; }
+  .sp-hidden-tab { display: none !important; }
+  .sp-accordion { border: 1px solid var(--border, #334155); border-radius: 10px; background: rgba(255,255,255,0.02); margin: 12px 0; overflow: hidden; }
+  .sp-accordion > summary { list-style: none; cursor: pointer; padding: 11px 14px; font-weight: 700; font-size: 13.5px; color: var(--accent, #38bdf8); display: flex; align-items: center; justify-content: space-between; user-select: none; background: rgba(255,255,255,0.025); }
+  .sp-accordion > summary::-webkit-details-marker { display: none; }
+  .sp-accordion > summary::after { content: "▾"; font-size: 14px; transition: transform 0.2s; }
+  .sp-accordion:not([open]) > summary::after { transform: rotate(-90deg); }
+  .sp-accordion-body { padding: 12px 14px; border-top: 1px solid var(--border, #334155); }
+  .sp-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; padding: 10px 12px; background: rgba(15,23,42,0.6); border: 1px solid var(--border, #334155); border-radius: 10px; }
+  .sp-filter-bar input, .sp-filter-bar select { flex: 1; min-width: 170px; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border, #334155); background: var(--bg, #0f172a); color: var(--text, #f8fafc); font-size: 13px; }
+  .sp-pill { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border, #334155); background: transparent; color: var(--muted, #94a3b8); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .sp-pill.active { background: var(--accent, #10b981); color: #06281e; border-color: var(--accent, #10b981); }
+  .sp-del-btn { padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(239,68,68,0.55); background: rgba(239,68,68,0.14); color: #fca5a5; font-size: 11.5px; font-weight: 600; cursor: pointer; margin-left: auto; }
+  .sp-del-btn:hover { background: rgba(239,68,68,0.32); color: #fff; }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<style>
+  .sp-card-collapsed > *:not(:first-child) { display: none !important; }
+  .sp-sec-toggle { margin-left: auto; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border,#334155); background: rgba(255,255,255,0.05); color: var(--muted,#94a3b8); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .sp-sec-toggle:hover { color: var(--text,#f8fafc); border-color: var(--accent,#38bdf8); }
+  .sp-sort-select { max-width: 195px !important; font-weight: 600; cursor: pointer; }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<style id="sec2-redesign-css">
+  .rec-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .rec-filter-pill { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); color: #cbd5e1; padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+  .rec-filter-pill.active { background: rgba(16,185,129,0.18); border-color: #10b981; color: #6ee7b7; }
+  .rec-tier-title { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; margin: 14px 0 8px 0; padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; }
+  .rec-tier-title:first-child { margin-top: 0; }
+  .ing-pill-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 10px 0; }
+  .ing-pill-miss { background: rgba(248,113,113,0.14); border: 1px solid rgba(248,113,113,0.45); color: #fca5a5; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 500; }
+  .ing-pill-have { background: rgba(52,211,153,0.10); border: 1px solid rgba(52,211,153,0.28); color: #6ee7b7; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; opacity: 0.85; }
+  .rec-trash-btn { background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 0.95rem; padding: 2px 6px; border-radius: 6px; opacity: 0.7; }
+  .rec-trash-btn:hover { opacity: 1; color: #ff7b72; background: rgba(248,113,113,0.12); }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<style id="mobile-polish-css">
+  button, select, input[type="text"] { min-height: 36px; }
+  .chip, .in-stock-chip { min-height: 34px; touch-action: manipulation; }
+  @media (max-width: 640px) {
+    body { padding: 10px !important; }
+    .card { padding: 14px !important; }
+    .recipe-header { flex-direction: column; align-items: flex-start !important; gap: 6px; }
+    .input-row { flex-direction: column; align-items: stretch !important; }
+    .input-row input, .input-row button, .input-row select { width: 100% !important; max-width: 100% !important; }
+  }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<style id="sp-shoplist-grid-fix">
+  #shopList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .aisle-block {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border, #334155);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .aisle-title {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--green, #22c55e);
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .shop-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 6px 10px !important;
+    margin-bottom: 6px !important;
+    border-radius: 8px !important;
+    transition: opacity 0.15s ease, background 0.15s ease;
+  }
+  .shop-item label {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    flex: 1 !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    text-align: left !important;
+  }
+  .shop-item input[type="checkbox"] {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    max-width: 16px !important;
+    margin: 0 !important;
+    flex: 0 0 16px !important;
+    accent-color: var(--green, #22c55e);
+    cursor: pointer;
+  }
+  .shop-item.checked {
+    opacity: 0.55;
+    background: rgba(255,255,255,0.015) !important;
+  }
+  .shop-item.checked span {
+    text-decoration: line-through !important;
+    color: var(--muted, #94a3b8) !important;
+  }
+  /* Hide any redundant auto-injected Delete button if single × button is present */
+  .shop-item > button:not(.sp-del-x) {
+    display: none !important;
+  }
+  .ing-pill-miss {
+    cursor: pointer;
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  .ing-pill-miss:hover {
+    filter: brightness(1.18);
+    transform: translateY(-1px);
+  }
+  .ing-pill-onlist {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(59, 130, 246, 0.18);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    cursor: default;
+  }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<style id="sp-table-pending-style">
+  .sp-shop-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    font-size: 0.9rem;
+  }
+  .sp-shop-table th {
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted, #94a3b8);
+    border-bottom: 1px solid var(--border, #334155);
+  }
+  .sp-shop-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    vertical-align: middle;
+  }
+  .sp-shop-table tr:hover td {
+    background: rgba(255,255,255,0.025);
+  }
+  .sp-aisle-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+  }
+  .sp-btn-bought {
+    background: rgba(34, 197, 94, 0.16) !important;
+    color: #4ade80 !important;
+    border: 1px solid rgba(34, 197, 94, 0.45) !important;
+    padding: 4px 10px !important;
+    border-radius: 6px !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+  }
+  .sp-btn-bought:hover {
+    background: rgba(34, 197, 94, 0.28) !important;
+  }
+  .sp-btn-del {
+    background: rgba(248, 113, 113, 0.12) !important;
+    color: #ff7b72 !important;
+    border: 1px solid rgba(248, 113, 113, 0.35) !important;
+    padding: 4px 10px !important;
+    border-radius: 6px !important;
+    font-size: 0.8rem !important;
+    cursor: pointer;
+  }
+  .sp-btn-del:hover {
+    background: rgba(248, 113, 113, 0.24) !important;
+  }
+  .ing-pill-onlist {
+    cursor: pointer !important;
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  .ing-pill-onlist:hover {
+    filter: brightness(1.18);
+    transform: translateY(-1px);
+  }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<style id="sp-mealplan-grid-style">
+  #recipesContainer {
+    display: block !important;
+    column-count: 2;
+    column-gap: 12px;
+  }
+  @media (max-width: 760px) {
+    #recipesContainer {
+      column-count: 1;
+    }
+  }
+  #recipesContainer .recipe-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 12px !important;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #mealPlanGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 10px;
+  }
+  .sp-mp-card {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sp-for-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .sp-for-tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+  }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<style id="sp-header-overflow-fix">
+  .recipe-card { overflow: hidden !important; }
+  .recipe-header { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 6px 8px !important; width: 100% !important; box-sizing: border-box !important; }
+  .recipe-header > div:first-child, .recipe-header > span:first-child { flex: 1 1 180px !important; min-width: 0 !important; word-break: break-word !important; }
+  .sp-sec-keep { flex-wrap: nowrap !important; }
+  .sp-sec-keep h2 { white-space: nowrap !important; margin-right: auto !important; }
+</style>
+<style id="sp-collapse-id-override">
+  .card.sp-section-collapsed #recipesContainer,
+  .card.sp-section-collapsed #mealPlanSection,
+  .card.sp-section-collapsed #shoppingContainer,
+  .card.sp-section-collapsed #spPantryCatsGrid,
+  .card.sp-section-collapsed > div:not(.sp-sec-keep),
+  .card.sp-section-collapsed > p:not(.sp-sec-keep),
+  .card.sp-section-collapsed > input:not(.sp-sec-keep) {
+    display: none !important;
+  }
+  .sp-sec-hdr-wrap input {
+    display: none !important;
+  }
+</style>
+</head><body><header><div><h1>Smart Pantry & Meal Planner</h1><div class="sub">Pantry • Meal Matcher • Leftover Tracker • Aisle Shopping List • Local Ollama Chef</div></div><div style="display:flex;gap:8px;"><button onclick="exportData()">Export JSON</button><button onclick="document.getElementById('importFile').click()">Import JSON</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"/></div></header><div class="grid-2"><div><section class="card"><h2>Pantry (<span id="count">0</span> items)</h2><div id="pendingPantryBox" style="display:none;margin-bottom:12px;padding:10px 12px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.35);border-radius:10px;"></div><div id="leftoversBox" style="display:none;margin-bottom:12px;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;"></div><div class="input-row"><input type="text" id="quickInput" placeholder="Add items (e.g., chuck roast, carrots, salsa)..."/><button class="primary" onclick="addFromInput()">Add</button></div><div id="staplesContainer"></div><hr style="border:0;border-top:1px solid var(--border);margin:12px 0;"/><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span class="sub">In Stock Now:</span><div style="display:flex;gap:8px;align-items:center;"><input type="text" id="pantryFilter" placeholder="Filter pantry..." style="max-width:160px;padding:5px 9px;font-size:0.84rem;"/><button onclick="clearPantry()" style="font-size:0.78rem;color:#ff7b72;">Clear Pantry</button></div></div><div class="pantry-tags" id="pantryList" style="max-height:260px;overflow-y:auto;padding-right:4px;align-content:flex-start;"></div><div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);"><div class="input-row" style="margin-bottom:0;"><input type="text" id="newStapleInput" placeholder="Add/remove permanent staple button..."/><button onclick="saveStaple()">+ Save Staple</button><button onclick="removeStaple()" style="color:#ff7b72;">- Remove Staple</button></div></div></section><section class="card" id="ollamaSection" style="display:none;"><h2>Local AI Chef (Ollama)</h2><div class="sub" style="margin-bottom:10px;">Uses your current pantry items to invent 2 quick meal ideas.</div><div class="input-row"><input type="text" id="ollamaModel" value="llama3.2" style="max-width:150px;"/><button class="ai-btn" onclick="askOllama()">Invent Meals from Pantry</button><button onclick="copyOllamaPrompt()">Copy Prompt</button></div><div id="aiResult" class="ai-output" style="display:none;"></div></section></div><div><section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;"><h2 style="margin:0;">Recipes</h2><div style="display:flex;align-items:center;gap:6px;"><span class="sub">Batch:</span><select id="batchScaleSel" onchange="batchScale=parseInt(this.value,10)||1;render();" style="min-width:65px;padding:5px 8px;font-size:0.82rem;"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option></select><button onclick="toggleNewRecipeForm()">+ New Recipe</button></div></div><div id="newRecipeForm" style="display:none;background:var(--bg);padding:10px;border-radius:8px;margin-bottom:12px;border:1px solid var(--border);"><div class="input-row"><input type="text" id="recName" placeholder="Recipe name..."/><select id="recStyle" style="max-width:150px;"><option>Slow-Cooker</option><option>Skillet / Stir-Fry</option><option>Tacos / Bowls</option></select></div><div class="input-row"><input type="text" id="recIngs" placeholder="Ingredients separated by commas..."/></div><div class="input-row" style="margin-bottom:0;"><textarea id="recSteps" rows="3" placeholder="Cooking steps / instructions..."></textarea><button class="primary" onclick="addCustomRecipe()">Save</button></div></div><div id="mealPlanSection" style="display:none;margin-bottom:14px;padding:12px;border-radius:10px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.38);"></div><div id="recipesContainer"></div></section><section class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h2 style="margin:0;">Shopping List <span id="shopHeaderCount" class="sub" style="font-weight:500;"></span></h2><div style="display:flex;flex-wrap:wrap;gap:6px;"><button id="boughtAllBtn" class="primary" onclick="markAllBought()" style="display:none;font-size:0.8rem;">Bought All</button><button onclick="copyShoppingList()" style="font-size:0.8rem;">Copy List</button><button onclick="clearAllShoppingList()" style="font-size:0.8rem;color:#ff7b72;border-color:rgba(255,123,114,0.4);">Clear List</button></div></div><p class="sub" style="margin:0 0 10px 0;padding:8px 12px;border-radius:8px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);font-size:0.83rem;line-height:1.4;">💡 <strong>How your 3-step grocery flow works:</strong> Click red missing ingredients on any recipe to add them here. At the store, click <strong>Bought</strong> to stage items in <strong>Pending Add to Pantry</strong> (at the top of My Pantry), or <strong>Delete</strong> to drop items without changing your pantry.</p><div class="input-row"><input type="text" id="manualShopInput" placeholder="Add item to buy..."/><button onclick="addManualShop()">+ Add</button></div><div id="shoppingContainer"></div></section></div></div><script>window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");
+const STAPLES={"Meat & Dairy":["chicken breast","chicken thighs","ground beef","chuck roast","pork shoulder","eggs","shredded cheese","sour cream","butter"],"Produce":["onion","garlic","bell pepper","potatoes","carrots","jalapeno","cilantro","lime","broccoli"],"Canned & Dry Goods":["rice","black beans","pinto beans","diced tomatoes","tomato paste","beef broth","chicken broth","tortillas"],"Sauces & Spices":["salsa","soy sauce","apple cider vinegar","olive oil","taco seasoning","chili powder","cumin","garlic powder","bbq sauce"]};const DEFAULT_RECIPES=[{id:"r1",name:"Slow-Cooker Beef Chili",style:"Slow-Cooker",ingredients:["ground beef","onion","garlic","diced tomatoes","black beans","chili powder","cumin"],steps:"1. Brown ground beef, diced onion, and garlic in a skillet; drain fat.\n2. Dump beef mixture, diced tomatoes, drained black beans, chili powder, and cumin into the slow cooker.\n3. Cook on LOW 6-8 hours (or HIGH 3-4 hours). Top with cheese or sour cream."},{id:"r2",name:"Slow-Cooker BBQ Pulled Pork",style:"Slow-Cooker",ingredients:["pork shoulder","onion","apple cider vinegar","bbq sauce","garlic powder"],steps:"1. Place pork shoulder and sliced onion in the slow cooker.\n2. Pour apple cider vinegar over pork and season with garlic powder.\n3. Cook on LOW 8 hours until tender, shred with two forks, and toss with BBQ sauce."},{id:"r3",name:"Slow-Cooker Classic Pot Roast",style:"Slow-Cooker",ingredients:["chuck roast","potatoes","carrots","onion","garlic","beef broth"],steps:"1. Layer chopped potatoes, carrots, sliced onion, and garlic in the slow cooker.\n2. Place chuck roast on top and pour in beef broth.\n3. Cook on LOW 8-9 hours until fork-tender."},{id:"r4",name:"Quick Chicken & Broccoli Stir-Fry",style:"Skillet / Stir-Fry",ingredients:["chicken breast","broccoli","garlic","soy sauce","olive oil","rice"],steps:"1. Slice chicken breast into strips and stir-fry in olive oil over medium-high heat for 5-6 minutes.\n2. Add broccoli florets and garlic; cook 3-4 minutes until bright green.\n3. Splash in soy sauce, toss to coat, and serve over cooked rice."},{id:"r5",name:"Ground Beef Street Tacos",style:"Tacos / Bowls",ingredients:["ground beef","tortillas","onion","taco seasoning","shredded cheese","salsa"],steps:"1. Brown ground beef and diced onion in a skillet; drain fat.\n2. Stir in taco seasoning with a splash of water and simmer 3 minutes.\n3. Spoon into warm tortillas and top with shredded cheese and salsa."},{id:"r6",name:"Chicken Burrito Rice Bowls",style:"Tacos / Bowls",ingredients:["chicken thighs","rice","black beans","bell pepper","salsa","shredded cheese"],steps:"1. Season chicken thighs and pan-sear or bake until cooked through (165F), then slice.\n2. Warm cooked rice, black beans, and sliced bell pepper.\n3. Assemble bowls and top with salsa and shredded cheese."}];let pantry=new Set(JSON.parse(localStorage.getItem("smartPantry_items")||"[]"));let _savedRec=JSON.parse(localStorage.getItem("smartPantry_recipes")||"null");let recipes=(Array.isArray(_savedRec)&&_savedRec.length)?_savedRec:DEFAULT_RECIPES;let shoppingList=JSON.parse(localStorage.getItem("smartPantry_shop")||"[]");let customStaples=JSON.parse(localStorage.getItem("smartPantry_customStaples")||"[]");let leftovers=JSON.parse(localStorage.getItem("smartPantry_leftovers")||"[]");let openRecipes=new Set();let batchScale=1;function norm(s){return s.trim().toLowerCase();}let pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");function toggleRecipeMissingOnShop(raw){const n=norm(raw);if(!n)return;const idx=shoppingList.findIndex(s=>s.name===n);if(idx>=0){shoppingList.splice(idx,1);}else{const aisle=(typeof guessAisle==="function")?guessAisle(n):"Other / General";shoppingList.push({name:n,aisle:aisle,checked:false});}saveAll();}
+function markItemBought(name){const n=norm(name);shoppingList=shoppingList.filter(s=>s.name!==n);if(!pantry.has(n)&&!pendingPantry.includes(n))pendingPantry.push(n);saveAll();}
+function markAllBought(){if(!shoppingList.length)return;shoppingList.forEach(s=>{if(!pantry.has(s.name)&&!pendingPantry.includes(s.name))pendingPantry.push(s.name);});shoppingList=[];saveAll();}
+function stockPendingItem(name){const n=norm(name);pendingPantry=pendingPantry.filter(x=>x!==n);pantry.add(n);saveAll();}
+function stockAllPending(){if(!pendingPantry.length)return;pendingPantry.forEach(x=>pantry.add(x));pendingPantry=[];saveAll();}
+function removePendingItem(name){const n=norm(name);pendingPantry=pendingPantry.filter(x=>x!==n);saveAll();}
+function clearAllShoppingList(){if(!shoppingList.length)return alert("Shopping list is already empty.");if(confirm("Clear all "+shoppingList.length+" items from shopping list?")){shoppingList=[];saveAll();}}
+function renderPendingPantry(){const box=document.getElementById("pendingPantryBox");if(!box)return;if(!pendingPantry.length){box.style.display="none";box.innerHTML="";return;}box.style.display="block";box.innerHTML="";const hdr=document.createElement("div");hdr.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;";const title=document.createElement("strong");title.style.cssText="color:#60a5fa;font-size:0.9rem;";title.textContent="🛒 Pending Add to Pantry ("+pendingPantry.length+" bought)";const stockAllBtn=document.createElement("button");stockAllBtn.className="primary";stockAllBtn.style.cssText="font-size:0.78rem;padding:4px 10px;";stockAllBtn.textContent="+ Stock All ("+pendingPantry.length+")";stockAllBtn.onclick=()=>stockAllPending();hdr.appendChild(title);hdr.appendChild(stockAllBtn);box.appendChild(hdr);const list=document.createElement("div");list.style.cssText="display:flex;flex-wrap:wrap;gap:6px;";pendingPantry.slice().sort().forEach(it=>{const pill=document.createElement("div");pill.style.cssText="display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 10px;border-radius:999px;background:rgba(59,130,246,0.16);border:1px solid rgba(59,130,246,0.45);font-size:0.82rem;";const lbl=document.createElement("span");lbl.textContent=it;const addBtn=document.createElement("button");addBtn.textContent="+ Stock";addBtn.style.cssText="padding:2px 7px;font-size:0.75rem;font-weight:600;border-radius:999px;background:rgba(34,197,94,0.2);color:#4ade80;border:1px solid rgba(34,197,94,0.5);cursor:pointer;";addBtn.onclick=()=>stockPendingItem(it);const rmBtn=document.createElement("button");rmBtn.textContent="×";rmBtn.style.cssText="padding:0 4px;font-size:0.95rem;font-weight:700;color:#ff7b72;background:transparent;border:none;cursor:pointer;";rmBtn.onclick=()=>removePendingItem(it);pill.appendChild(lbl);pill.appendChild(addBtn);pill.appendChild(rmBtn);list.appendChild(pill);});box.appendChild(list);}
+function addRecipeToMealPlan(recId){
+  const r=recipes.find(x=>x.id===recId);
+  if(!r)return;
+  if(!mealPlan.includes(recId))mealPlan.push(recId);
+  const miss=r.ingredients.filter(raw=>!pantry.has(norm(raw)));
+  miss.forEach(raw=>{
+    const n=norm(raw);
+    if(n&&!shoppingList.some(s=>s.name===n)){
+      const aisle=(typeof guessAisle==="function")?guessAisle(n):"Other / General";
+      shoppingList.push({name:n,aisle:aisle,checked:false});
+    }
+  });
+  saveAll();
+}
+function markMealCooked(recId){
+  mealPlan=mealPlan.filter(id=>id!==recId);
+  saveAll();
+}
+function removeFromMealPlan(recId){
+  mealPlan=mealPlan.filter(id=>id!==recId);
+  saveAll();
+}
+function clearMealPlan(){
+  if(!mealPlan.length)return;
+  if(confirm("Clear all "+mealPlan.length+" planned meal(s) from This Week's Meal Plan?")){
+    mealPlan=[];
+    saveAll();
+  }
+}
+function renderMealPlan(){
+  const sec=document.getElementById("mealPlanSection");
+  if(!sec)return;
+  mealPlan=mealPlan.filter(id=>recipes.some(r=>r.id===id));
+  if(!mealPlan.length){
+    sec.style.display="none";
+    sec.innerHTML="";
+    return;
+  }
+  sec.style.display="block";
+  sec.innerHTML="";
+  const hdr=document.createElement("div");
+  hdr.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;";
+  const title=document.createElement("strong");
+  title.style.cssText="color:#60a5fa;font-size:0.95rem;";
+  title.textContent="📅 This Week's Meal Plan ("+mealPlan.length+" selected)";
+  const clrBtn=document.createElement("button");
+  clrBtn.type="button";
+  clrBtn.style.cssText="font-size:0.78rem;padding:4px 10px;color:#ff7b72;border-color:rgba(255,123,114,0.4);";
+  clrBtn.textContent="Clear Plan";
+  clrBtn.onclick=()=>clearMealPlan();
+  hdr.appendChild(title);
+  hdr.appendChild(clrBtn);
+  sec.appendChild(hdr);
+
+  const grid=document.createElement("div");
+  grid.id="mealPlanGrid";
+
+  mealPlan.forEach(id=>{
+    const r=recipes.find(x=>x.id===id);
+    if(!r)return;
+    const miss=r.ingredients.filter(raw=>!pantry.has(norm(raw)));
+    const remMiss=miss.filter(raw=>!shoppingList.some(s=>s.name===norm(raw)));
+
+    const card=document.createElement("div");
+    card.className="sp-mp-card";
+
+    const top=document.createElement("div");
+    top.style.cssText="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;";
+    const nameWrap=document.createElement("div");
+    const nm=document.createElement("strong");
+    nm.style.cssText="font-size:0.94rem;color:#f8fafc;";
+    nm.textContent=r.name;
+    const sub=document.createElement("div");
+    sub.style.cssText="font-size:0.78rem;color:#94a3b8;margin-top:2px;";
+    sub.textContent=!miss.length?"✓ Ready to cook (all ingredients in pantry)":(!remMiss.length?"🛒 All "+miss.length+" missing items on Shopping List":"⚠️ "+remMiss.length+" of "+miss.length+" missing items not on list yet");
+    nameWrap.appendChild(nm);
+    nameWrap.appendChild(sub);
+
+    const statusBadge=document.createElement("span");
+    statusBadge.className="badge "+(!miss.length?"ready":"almost");
+    statusBadge.textContent=!miss.length?"Ready":"Planned";
+    top.appendChild(nameWrap);
+    top.appendChild(statusBadge);
+
+    const btns=document.createElement("div");
+    btns.style.cssText="display:flex;gap:6px;flex-wrap:wrap;align-items:center;";
+    if(remMiss.length){
+      const syncBtn=document.createElement("button");
+      syncBtn.type="button";
+      syncBtn.className="primary";
+      syncBtn.style.cssText="font-size:0.76rem;padding:4px 9px;";
+      syncBtn.textContent="+ Sync "+remMiss.length+" Missing";
+      syncBtn.onclick=()=>addRecipeToMealPlan(r.id);
+      btns.appendChild(syncBtn);
+    }
+    const viewBtn=document.createElement("button");
+    viewBtn.type="button";
+    viewBtn.style.cssText="font-size:0.76rem;padding:4px 9px;";
+    viewBtn.textContent="View Recipe";
+    viewBtn.onclick=()=>{if(typeof openRecipeModal==="function")openRecipeModal(r);else alert([r.name, "", "Ingredients:", "- " + r.ingredients.join(", "), "", "Instructions:", (r.instructions || "")].join(String.fromCharCode(10)));};
+
+    const cookedBtn=document.createElement("button");
+    cookedBtn.type="button";
+    cookedBtn.style.cssText="font-size:0.76rem;padding:4px 9px;background:rgba(34,197,94,0.16);color:#4ade80;border:1px solid rgba(34,197,94,0.45);font-weight:600;";
+    cookedBtn.textContent="✓ Cooked!";
+    cookedBtn.title="Remove from Meal Plan (leaves pantry untouched)";
+    cookedBtn.onclick=()=>markMealCooked(r.id);
+
+    const rmBtn=document.createElement("button");
+    rmBtn.type="button";
+    rmBtn.style.cssText="font-size:0.76rem;padding:4px 9px;color:#ff7b72;";
+    rmBtn.textContent="Remove";
+    rmBtn.onclick=()=>removeFromMealPlan(r.id);
+
+    btns.appendChild(viewBtn);
+    btns.appendChild(cookedBtn);
+    btns.appendChild(rmBtn);
+
+    card.appendChild(top);
+    card.appendChild(btns);
+    grid.appendChild(card);
+  });
+  sec.appendChild(grid);
+}
+function saveAll(){localStorage.setItem("smartPantry_items",JSON.stringify(Array.from(pantry)));localStorage.setItem("smartPantry_recipes",JSON.stringify(recipes));localStorage.setItem("smartPantry_shop",JSON.stringify(shoppingList));localStorage.setItem("smartPantry_customStaples",JSON.stringify(customStaples));localStorage.setItem("smartPantry_leftovers",JSON.stringify(leftovers));localStorage.setItem("smartPantry_pending",JSON.stringify(pendingPantry));render();}
+function addFromInput(){const i=document.getElementById("quickInput");i.value.split(",").map(norm).filter(Boolean).forEach(x=>pantry.add(x));i.value="";saveAll();}document.getElementById("quickInput").addEventListener("keydown",e=>{if(e.key==="Enter")addFromInput();});document.getElementById("pantryFilter").addEventListener("input",render);function toggleItem(x){const k=norm(x);pantry.has(k)?pantry.delete(k):pantry.add(k);saveAll();}function clearPantry(){if(confirm("Clear all items?")){pantry.clear();saveAll();}}function saveStaple(){const i=document.getElementById("newStapleInput");i.value.split(",").map(norm).filter(Boolean).forEach(x=>{if(!customStaples.includes(x))customStaples.push(x);pantry.add(x);});i.value="";saveAll();render();}function removeStaple(){const i=document.getElementById("newStapleInput");const items=i.value.split(",").map(norm).filter(Boolean);if(!items.length)return alert("Type staple name to remove.");customStaples=customStaples.filter(x=>!items.includes(x));for(const k of Object.keys(STAPLES))STAPLES[k]=STAPLES[k].filter(x=>!items.includes(x));i.value="";saveAll();render();}function toggleNewRecipeForm(){const el=document.getElementById("newRecipeForm");el.style.display=el.style.display==="none"?"block":"none";}function addCustomRecipe(){const name=document.getElementById("recName").value.trim(),style=document.getElementById("recStyle").value,ings=document.getElementById("recIngs").value.split(",").map(norm).filter(Boolean),steps=document.getElementById("recSteps").value.trim()||"Combine ingredients and cook until done.";if(!name||!ings.length)return alert("Enter name and ingredients.");recipes.unshift({id:"r_"+Date.now(),name,style,ingredients:ings,steps});document.getElementById("recName").value="";document.getElementById("recIngs").value="";document.getElementById("recSteps").value="";toggleNewRecipeForm();saveAll();}function deleteRecipe(id){if(confirm("Delete recipe?")){recipes=recipes.filter(r=>r.id!==id);saveAll();}}function guessAisle(item){const k=norm(item);for(const[a,l]of Object.entries(STAPLES))if(l.includes(k))return a;if(/beef|chicken|pork|steak|bacon|sausage|turkey|milk|cheese|cream|yogurt|egg/.test(k))return"Meat & Dairy";if(/onion|garlic|pepper|tomato|lettuce|spinach|carrot|potato|lime|lemon|cilantro|avocado|broccoli/.test(k))return"Produce";if(/sauce|spice|powder|cumin|paprika|salt|oil|vinegar|salsa|mustard|ketchup|mayo/.test(k))return"Sauces & Spices";return"Canned & Dry Goods";}function addToShopping(items){items.forEach(raw=>{const name=norm(raw);if(name&&!shoppingList.some(s=>s.name===name))shoppingList.push({name,aisle:guessAisle(name),checked:false});});saveAll();}function addManualShop(){const i=document.getElementById("manualShopInput");addToShopping(i.value.split(","));i.value="";}document.getElementById("manualShopInput").addEventListener("keydown",e=>{if(e.key==="Enter")addManualShop();});function toggleShopCheck(name){const it=shoppingList.find(s=>s.name===name);if(it)it.checked=!it.checked;saveAll();}function clearChecked(){const c=shoppingList.filter(s=>s.checked);if(c.length&&confirm("Move "+c.length+" checked item(s) to Pantry?"))c.forEach(x=>pantry.add(x.name));shoppingList=shoppingList.filter(s=>!s.checked);saveAll();}function copyShoppingList(){if(!shoppingList.length)return alert("Shopping list is empty.");const g={};shoppingList.filter(s=>!s.checked).forEach(s=>{if(!g[s.aisle])g[s.aisle]=new Array();g[s.aisle].push("- "+s.name);});let t="GROCERY LIST\n";for(const[a,l]of Object.entries(g))t+="\n["+a+"]\n"+l.join("\n")+"\n";navigator.clipboard.writeText(t.trim());alert("Copied!");}function buildPrompt(){return"I have these ingredients: "+Array.from(pantry).join(", ")+". Suggest 2 simple slow-cooker or skillet dinner ideas using mostly what I have.";}function copyOllamaPrompt(){if(!pantry.size)return alert("Add pantry items first!");navigator.clipboard.writeText(buildPrompt());alert("Prompt copied!");}async function askOllama(){if(!pantry.size)return alert("Add pantry items first!");const model=document.getElementById("ollamaModel").value.trim()||"llama3.2";const out=document.getElementById("aiResult");out.style.display="block";out.textContent="Asking Ollama ("+model+")...";try{const res=await fetch("http://localhost:11434/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,prompt:buildPrompt(),stream:false})});const data=await res.json();out.textContent=data.response||"No response.";}catch{out.textContent="Could not reach localhost:11434. Make sure Ollama is running or click Copy Prompt.";}}function exportData(){const b=new Blob([JSON.stringify({pantry:Array.from(pantry),recipes,shoppingList,customStaples,leftovers},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="smart-pantry-backup.json";a.click();}function importData(e){const f=e.target.files.item(0);if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.pantry)pantry=new Set(d.pantry.map(norm));if(d.recipes)recipes=d.recipes;if(d.shoppingList)shoppingList=d.shoppingList;if(d.customStaples)customStaples=d.customStaples;if(d.leftovers)leftovers=d.leftovers;saveAll();}catch{alert("Invalid JSON.");}};r.readAsText(f);}
+function render(){try{const lb=document.getElementById("leftoversBox");if(!leftovers.length){lb.style.display="none";}else{lb.style.display="block";lb.innerHTML="";const lhead=document.createElement("div");lhead.style.cssText="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;";const lt=document.createElement("div");lt.className="staple-label";lt.style.cssText="color:var(--warn);margin:0;";lt.textContent="Fridge Leftovers ("+leftovers.reduce((a,b)=>a+b.portions,0)+" portions)";const clrL=document.createElement("button");clrL.type="button";clrL.textContent="Clear All";clrL.style.cssText="font-size:0.72rem;padding:2px 8px;color:#94a3b8;";clrL.onclick=()=>{leftovers=[];saveAll();};lhead.appendChild(lt);lhead.appendChild(clrL);lb.appendChild(lhead);const lr=document.createElement("div");lr.className="chip-grid";leftovers.forEach((it,idx)=>{const days=Math.floor((Date.now()-it.cookedAt)/86400000);const age=days===0?"today":days+"d ago";const tag=document.createElement("div");tag.className="tag";if(days>=3){tag.style.borderColor="#ff7b72";tag.style.color="var(--warn)";tag.style.background="var(--warn-dim)";}const sp=document.createElement("span");sp.textContent=it.name+" ("+it.portions+" left - "+age+")";const pb=document.createElement("button");pb.textContent="+1";pb.title="Add portion";pb.style.cssText="padding:2px 6px;font-size:0.74rem;margin-left:4px;";pb.onclick=()=>{it.portions+=1;saveAll();};const eb=document.createElement("button");eb.textContent="-1 Ate";eb.style.cssText="padding:2px 6px;font-size:0.74rem;";eb.onclick=()=>{it.portions-=1;if(it.portions<=0)leftovers.splice(idx,1);saveAll();};tag.appendChild(sp);tag.appendChild(pb);tag.appendChild(eb);lr.appendChild(tag);});lb.appendChild(lr);}
+const ed=!!window.editStaplesMode;const drw=document.getElementById("stapleEditDrawer");if(drw)drw.style.display=ed?"block":"none";const tbtn=document.getElementById("toggleEditStaplesBtn");if(tbtn){tbtn.textContent=ed?"✓ Done Editing":"⚙️ Edit Staples";tbtn.style.borderColor=ed?"#f59e0b":"";tbtn.style.color=ed?"#fde68a":"";}if(customStaples.length)STAPLES["My Custom Staples"]=customStaples;else delete STAPLES["My Custom Staples"];const sd=document.getElementById("staplesContainer");sd.innerHTML="";for(const[cat,items]of Object.entries(STAPLES)){const vis=ed?items:items.filter(it=>!pantry.has(it));if(!vis.length)continue;const g=document.createElement("div");g.className="staple-group";const lbl=document.createElement("div");lbl.className="staple-label";lbl.textContent=ed&&cat==="My Custom Staples"?cat+" (Tap to remove)":cat;g.appendChild(lbl);const grid=document.createElement("div");grid.className="chip-grid";vis.forEach(it=>{const b=document.createElement("button");b.className="chip";if(ed&&cat==="My Custom Staples"){b.style.borderColor="#ff7b72";b.style.color="#ff7b72";b.textContent="× "+it;b.onclick=()=>{const inp=document.getElementById("newStapleInput");if(inp){inp.value=it;removeStaple();}};}else{b.textContent="+ "+it;b.onclick=()=>toggleItem(it);}grid.appendChild(b);});g.appendChild(grid);sd.appendChild(g);}const al=new Set(Object.values(STAPLES).flat().map(norm));const counts={};recipes.forEach(r=>r.ingredients.forEach(raw=>{const i=norm(raw);if(!al.has(i))counts[i]=(counts[i]||0)+1;}));const sug=Object.keys(counts).filter(it=>!pantry.has(it)).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b));if(sug.length){const g=document.createElement("div");g.className="staple-group";const lbl=document.createElement("div");lbl.className="staple-label";lbl.style.color="var(--blue)";lbl.textContent="Suggested from Your Recipes";g.appendChild(lbl);const grid=document.createElement("div");grid.className="chip-grid";sug.forEach(it=>{const b=document.createElement("button");b.className="chip";b.style.borderStyle="dashed";b.textContent="+ "+it+" ("+counts[it]+"x)";b.onclick=()=>{if(!customStaples.includes(it))customStaples.push(it);pantry.add(it);saveAll();};grid.appendChild(b);});g.appendChild(grid);sd.appendChild(g);}
+const q=(document.getElementById("pantryFilter").value||"").trim().toLowerCase();const ld=document.getElementById("pantryList");ld.innerHTML="";const sorted=Array.from(pantry).filter(x=>!q||x.toLowerCase().includes(q)).sort();document.getElementById("count").textContent=pantry.size;const accSum=ld.closest(".sp-accordion")?.querySelector("summary");if(accSum)accSum.textContent=q?`📦 Current Pantry Inventory (Showing ${sorted.length} of ${pantry.size})`:`📦 Current Pantry Inventory (${pantry.size} in stock)`;if(!sorted.length){const emp=document.createElement("span");emp.className="sub";emp.textContent="No matching items in pantry.";ld.appendChild(emp);}else{sorted.forEach(it=>{const t=document.createElement("div");t.className="tag";t.style.cssText="display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 10px;border-radius:999px;font-size:0.82rem;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);";const lbl=document.createElement("span");lbl.textContent=it;const del=document.createElement("button");del.textContent="×";del.title="Remove from pantry";del.style.cssText="padding:0 5px;line-height:1.2;font-size:0.95rem;font-weight:700;color:#ff7b72;background:transparent;border:none;cursor:pointer;";del.onclick=()=>toggleItem(it);t.appendChild(lbl);t.appendChild(del);ld.appendChild(t);});}
+const rd=document.getElementById("recipesContainer");rd.innerHTML="";recipes.map(r=>Object.assign({},r,{missing:r.ingredients.filter(i=>!pantry.has(norm(i))),have:r.ingredients.filter(i=>pantry.has(norm(i)))})).sort((a,b)=>a.missing.length-b.missing.length).forEach(r=>{const ready=r.missing.length===0;const c=document.createElement("div");c.className="recipe-card "+(ready?"ready":(r.missing.length<=2?"almost":""));const h=document.createElement("div");h.className="recipe-header";const title=document.createElement("div");const st=document.createElement("strong");st.textContent=r.name;const sp=document.createElement("span");sp.className="sub";sp.textContent=" ("+r.style+")";title.appendChild(st);title.appendChild(sp);const hRight=document.createElement("div");hRight.style.cssText="display:flex;align-items:center;gap:6px;";const badge=document.createElement("span");badge.className="badge "+(ready?"ready":"almost");const remMiss=r.missing.filter(x=>!shoppingList.some(s=>s.name===norm(x)));badge.textContent=ready?"Ready Now!":(remMiss.length?"Missing "+remMiss.length:"All on List ✓");if(!ready&&!remMiss.length){badge.style.background="rgba(59,130,246,0.18)";badge.style.color="#60a5fa";badge.style.borderColor="rgba(59,130,246,0.45)";}const db=document.createElement("button");db.type="button";db.className="rec-trash-btn";db.textContent="Delete";db.onclick=()=>deleteRecipe(r.id);hRight.appendChild(badge);hRight.appendChild(db);h.appendChild(title);h.appendChild(hRight);const il=document.createElement("div");il.className="ing-pill-row";r.missing.forEach(i=>{const onList=shoppingList.some(x=>x.name===norm(i));const s=document.createElement("span");if(onList){s.className="ing-pill-onlist";s.textContent="✓ On List: "+i;s.title="Click to remove from Shopping List";s.onclick=()=>toggleRecipeMissingOnShop(i);}else{s.className="ing-pill-miss";s.textContent="+ "+i;s.title="Click to add to Shopping List";s.onclick=()=>toggleRecipeMissingOnShop(i);}il.appendChild(s);});r.have.forEach(i=>{const s=document.createElement("span");s.className="ing-pill-have";s.textContent="OK "+i;il.appendChild(s);});const ft=document.createElement("div");ft.style.cssText="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;";const leftBtns=document.createElement("div");leftBtns.style.cssText="display:flex;gap:6px;align-items:center;";if(!ready){const ab=document.createElement("button");ab.className="primary";ab.style.fontSize="0.8rem";const remList=r.missing.filter(x=>!shoppingList.some(s=>s.name===norm(x)));if(!remList.length){ab.textContent="✓ All on Shopping List";ab.disabled=true;ab.style.opacity="0.65";}else{ab.textContent=batchScale>1?"+ Add "+remList.length+" Missing ("+batchScale+"x)":"+ Add "+remList.length+" Missing";ab.onclick=()=>addToShopping(batchScale>1?remList.map(m=>m+" ("+batchScale+"x)"):remList);}leftBtns.appendChild(ab);const mpBtn=document.createElement("button");mpBtn.type="button";mpBtn.style.fontSize="0.8rem";const inPlan=mealPlan.includes(r.id);if(inPlan){mpBtn.textContent="📅 In Meal Plan";mpBtn.style.cssText="font-size:0.8rem;background:rgba(59,130,246,0.18);color:#60a5fa;border:1px solid rgba(59,130,246,0.45);font-weight:600;";mpBtn.title="Click to remove from Meal Plan";mpBtn.onclick=()=>removeFromMealPlan(r.id);}else{mpBtn.textContent="+ Add to Meal Plan";mpBtn.style.cssText="font-size:0.8rem;border-color:rgba(59,130,246,0.45);color:#93c5fd;";mpBtn.title="Pin to This Week's Meal Plan & add missing ingredients to Shopping List";mpBtn.onclick=()=>addRecipeToMealPlan(r.id);}leftBtns.appendChild(mpBtn);}else{const ok=document.createElement("span");ok.className="sub";ok.style.color="var(--accent)";ok.textContent="Ready to cook!";leftBtns.appendChild(ok);}const rightBtns=document.createElement("div");rightBtns.style.cssText="display:flex;gap:6px;align-items:center;";const vb=document.createElement("button");vb.style.cssText="font-size:0.78rem;color:var(--blue);border-color:var(--blue);";vb.textContent=openRecipes.has(r.id)?"Hide Recipe":"View Recipe";vb.onclick=()=>{openRecipes.has(r.id)?openRecipes.delete(r.id):openRecipes.add(r.id);render();};const cb=document.createElement("button");cb.style.cssText="font-size:0.78rem;color:var(--warn);border-color:var(--warn);";cb.textContent="Cooked!";cb.onclick=()=>{const p=parseInt(prompt("How many leftover portions of "+r.name+" to track?","3"),10);if(p&&p>0){leftovers.unshift({name:r.name,portions:p,cookedAt:Date.now()});saveAll();}};rightBtns.appendChild(vb);rightBtns.appendChild(cb);ft.appendChild(leftBtns);ft.appendChild(rightBtns);c.appendChild(h);c.appendChild(il);c.appendChild(ft);if(openRecipes.has(r.id)){const sb=document.createElement("div");sb.className="steps-box";sb.textContent=r.steps||"1. Prep ingredients.\n2. Cook in your "+r.style.toLowerCase()+" until done.";c.appendChild(sb);}rd.appendChild(c);});window.moveCheckedToPantry=function(){const checked=shoppingList.filter(s=>s.checked);if(!checked.length)return;checked.forEach(s=>{const clean=norm(s.name.replace(/\(\d+x\)/gi,""));if(clean)pantry.add(clean);});shoppingList=shoppingList.filter(s=>!s.checked);saveAll();};renderMealPlan();renderPendingPantry();const shd=document.getElementById("shoppingContainer");shd.innerHTML="";const hCnt=document.getElementById("shopHeaderCount");if(hCnt)hCnt.textContent=shoppingList.length?"("+shoppingList.length+" items)":"";const bAllBtn=document.getElementById("boughtAllBtn");if(bAllBtn)bAllBtn.style.display=shoppingList.length?"inline-block":"none";if(!shoppingList.length){const emp=document.createElement("span");emp.className="sub";emp.textContent="Shopping list is empty.";shd.appendChild(emp);return;}const tbl=document.createElement("table");tbl.className="sp-shop-table";tbl.innerHTML='<thead><tr><th>Item</th><th>Aisle</th><th style="text-align:right;">Actions</th></tr></thead>';const tbody=document.createElement("tbody");const sortedShop=[...shoppingList].sort((a,b)=>(a.aisle||"Other / General").localeCompare(b.aisle||"Other / General")||a.name.localeCompare(b.name));sortedShop.forEach(it=>{const tr=document.createElement("tr");const tdName=document.createElement("td");const nameDiv=document.createElement("div");nameDiv.style.fontWeight="600";nameDiv.textContent=it.name;tdName.appendChild(nameDiv);const matchingMeals=mealPlan.map(id=>recipes.find(r=>r.id===id)).filter(r=>r&&r.ingredients.some(raw=>norm(raw)===it.name));if(matchingMeals.length){const tagRow=document.createElement("div");tagRow.className="sp-for-tags";matchingMeals.forEach(m=>{const tg=document.createElement("span");tg.className="sp-for-tag";tg.textContent="For: "+m.name;tagRow.appendChild(tg);});tdName.appendChild(tagRow);}const tdAisle=document.createElement("td");const badge=document.createElement("span");badge.className="sp-aisle-badge";badge.textContent=it.aisle||"Other / General";tdAisle.appendChild(badge);const tdAct=document.createElement("td");tdAct.style.cssText="text-align:right;white-space:nowrap;";const bBtn=document.createElement("button");bBtn.type="button";bBtn.className="sp-btn-bought";bBtn.textContent="Bought";bBtn.title="Mark bought & send to Pending Pantry";bBtn.onclick=()=>markItemBought(it.name);const dBtn=document.createElement("button");dBtn.type="button";dBtn.className="sp-btn-del";dBtn.style.marginLeft="6px";dBtn.textContent="Delete";dBtn.title="Remove from shopping list";dBtn.onclick=()=>{shoppingList=shoppingList.filter(s=>s.name!==it.name);saveAll();};tdAct.appendChild(bBtn);tdAct.appendChild(dBtn);tr.appendChild(tdName);tr.appendChild(tdAisle);tr.appendChild(tdAct);tbody.appendChild(tr);});tbl.appendChild(tbody);shd.appendChild(tbl);}catch(err){console.error(err);const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Runtime Error: "+err.message+"</div>";}}render();</script>
+<script id="sp-ollama-query-toggle">
+(function() {
+  function initOllamaToggleAndQuery() {
+    var sec = document.getElementById('ollamaSection');
+    if (!sec) return;
+
+    // Default hidden until toggled on (or remembers last toggle state)
+    var isOpen = localStorage.getItem('sp_ollama_open') === '1';
+    sec.style.display = isOpen ? 'block' : 'none';
+
+    function toggleOllamaBox() {
+      var currentlyHidden = sec.style.display === 'none';
+      sec.style.display = currentlyHidden ? 'block' : 'none';
+      localStorage.setItem('sp_ollama_open', currentlyHidden ? '1' : '0');
+      if (currentlyHidden) sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Add toggle button right next to '+ New Recipe' in 'Recipes'
+    var newRecBtn = Array.from(document.querySelectorAll('button')).find(function(b) {
+      return b.textContent && b.textContent.indexOf('New Recipe') !== -1;
+    });
+    if (newRecBtn && !document.getElementById('spToggleOllamaBtn')) {
+      var tBtn = document.createElement('button');
+      tBtn.id = 'spToggleOllamaBtn';
+      tBtn.type = 'button';
+      tBtn.textContent = '🤖 Suggest Recipe (AI)';
+      tBtn.style.cssText = 'margin-left:8px;padding:5px 11px;border-radius:8px;font-size:0.82rem;font-weight:600;background:rgba(168,85,247,0.16);color:#c084fc;border:1px solid rgba(168,85,247,0.45);cursor:pointer;';
+      tBtn.onclick = toggleOllamaBox;
+      newRecBtn.parentNode.insertBefore(tBtn, newRecBtn.nextSibling);
+    }
+
+    // Add a close/hide button in the Ollama section header too
+    var secHeader = sec.querySelector('h2, .card-header, div');
+    if (secHeader && !document.getElementById('spHideOllamaBtn')) {
+      var hBtn = document.createElement('button');
+      hBtn.id = 'spHideOllamaBtn';
+      hBtn.type = 'button';
+      hBtn.textContent = 'Hide AI';
+      hBtn.style.cssText = 'float:right;padding:3px 9px;font-size:0.78rem;border-radius:6px;background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.15);cursor:pointer;';
+      hBtn.onclick = toggleOllamaBox;
+      secHeader.appendChild(hBtn);
+    }
+
+    // Inject custom query box + structured JSON recipe generator with '+ Save to Recipes' button
+    if (!document.getElementById('spOllamaQueryBox')) {
+      var qWrap = document.createElement('div');
+      qWrap.id = 'spOllamaQueryBox';
+      qWrap.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);';
+      qWrap.innerHTML =
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+          '<input type="text" id="spOllamaQueryInput" placeholder="Ask Ollama for a recipe (e.g., creamy chicken crock-pot meal, spicy beef chili)..." style="flex:1;min-width:220px;" />' +
+          '<button type="button" id="spOllamaAskBtn" class="primary" style="background:#7e22ce;border-color:#9333ea;">Generate Recipe</button>' +
+        '</div>' +
+        '<div id="spOllamaQueryResult" style="display:none;padding:10px;border-radius:8px;background:rgba(0,0,0,0.25);border:1px solid rgba(168,85,247,0.3);font-size:0.86rem;"></div>';
+      sec.appendChild(qWrap);
+
+      document.getElementById('spOllamaAskBtn').onclick = async function() {
+        var qInput = document.getElementById('spOllamaQueryInput');
+        var resBox = document.getElementById('spOllamaQueryResult');
+        var modelEl = sec.querySelector('input[type="text"]');
+        var model = (modelEl && modelEl.value.trim()) ? modelEl.value.trim() : 'llama3.2';
+        var query = (qInput.value || '').trim() || 'Suggest a delicious Crock-Pot recipe using my pantry';
+        var stockList = (typeof pantry !== 'undefined') ? Array.from(pantry).join(', ') : '';
+
+        resBox.style.display = 'block';
+        resBox.innerHTML = '<span style="color:#c084fc;">⏳ Asking local Ollama (' + model + ')...</span>';
+
+        var prompt = 'You are a helpful chef. User request: "' + query + '". ' +
+          (stockList ? 'Available pantry ingredients: ' + stockList + '. ' : '') +
+          'Respond ONLY with valid JSON (no markdown, no extra text) in this exact format: ' +
+          '{"name":"Recipe Title","category":"Slow-Cooker","ingredients":["item 1","item 2","item 3"],"instructions":"Step-by-step cooking instructions."}';
+
+        try {
+          var resp = await fetch('http://localhost:11434/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: model, prompt: prompt, stream: false, format: 'json' })
+          });
+          if (!resp.ok) throw new Error('Ollama returned HTTP ' + resp.status);
+          var data = await resp.json();
+          var parsed = JSON.parse(data.response);
+          if (!parsed.name || !Array.isArray(parsed.ingredients)) throw new Error('Unexpected recipe JSON format');
+
+          resBox.innerHTML = '';
+          var title = document.createElement('div');
+          title.style.cssText = 'font-weight:700;font-size:1rem;color:#4ade80;margin-bottom:4px;';
+          title.textContent = parsed.name + ' (' + (parsed.category || 'Slow-Cooker') + ')';
+
+          var ing = document.createElement('div');
+          ing.style.cssText = 'color:#cbd5e1;margin-bottom:6px;';
+          ing.innerHTML = '<strong>Ingredients:</strong> ' + parsed.ingredients.join(', ');
+
+          var inst = document.createElement('div');
+          inst.style.cssText = 'color:#94a3b8;margin-bottom:10px;white-space:pre-wrap;';
+          inst.textContent = parsed.instructions || '';
+
+          var saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'primary';
+          saveBtn.textContent = '+ Save to My Recipes';
+          saveBtn.onclick = function() {
+            if (typeof recipes !== 'undefined' && typeof saveAll === 'function') {
+              recipes.unshift({
+                id: 'ai_' + Date.now(),
+                name: parsed.name,
+                category: parsed.category || 'Slow-Cooker',
+                ingredients: parsed.ingredients.map(function(x) { return String(x).trim().toLowerCase(); }),
+                instructions: parsed.instructions || ''
+              });
+              saveAll();
+              saveBtn.textContent = '✓ Saved to My Recipes!';
+              saveBtn.disabled = true;
+            }
+          };
+
+          resBox.appendChild(title);
+          resBox.appendChild(ing);
+          resBox.appendChild(inst);
+          resBox.appendChild(saveBtn);
+        } catch (err) {
+          resBox.innerHTML = '<span style="color:#ff7b72;">⚠️ Could not reach local Ollama at http://localhost:11434 (' + err.message + '). Make sure Ollama is running locally with OLLAMA_ORIGINS="*" if opening from file://.</span>';
+        }
+      };
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initOllamaToggleAndQuery);
+  } else {
+    initOllamaToggleAndQuery();
+  }
+})();
+</script>
+<style id="sp-light-blue-theme">
+  :root {
+    --bg: #eef5fc !important;
+    --card: #ffffff !important;
+    --border: #c7d9ee !important;
+    --text: #0f172a !important;
+    --muted: #475569 !important;
+    --green: #16a34a !important;
+    --blue: #2563eb !important;
+    --warn: #d97706 !important;
+    --danger: #dc2626 !important;
+  }
+  body {
+    background: linear-gradient(180deg, #e3effb 0%, #f4f8fd 100%) !important;
+    color: #0f172a !important;
+  }
+  .card, section.card {
+    background: #ffffff !important;
+    border: 1px solid #c7d9ee !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06) !important;
+  }
+  h1, h2, h3, strong {
+    color: #0f172a !important;
+  }
+  .sub, label, th {
+    color: #475569 !important;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    background: #f8fbff !important;
+    color: #0f172a !important;
+    border: 1px solid #bfd3ea !important;
+  }
+  input::placeholder, textarea::placeholder {
+    color: #64748b !important;
+  }
+  button {
+    background: #f1f6fd !important;
+    color: #1e3a8a !important;
+    border: 1px solid #bfd3ea !important;
+  }
+  button:hover {
+    background: #e0ecfb !important;
+  }
+  button.primary {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #1d4ed8 !important;
+  }
+  button.primary:hover {
+    background: #1d4ed8 !important;
+  }
+  /* Navigation bar & tabs */
+  #spNavBar, .sp-tab-bar {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: #bfd3ea !important;
+  }
+  .sp-tab-btn {
+    background: #eff6ff !important;
+    color: #1e40af !important;
+    border-color: #bfdbfe !important;
+  }
+  .sp-tab-btn.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #1d4ed8 !important;
+  }
+  /* Pantry & Recipe chips/cards */
+  .chip {
+    background: #f1f7fe !important;
+    color: #1e3a8a !important;
+    border: 1px solid #c3d8f0 !important;
+  }
+  .chip.active, .chip.in-stock {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    border-color: #86efac !important;
+  }
+  .recipe-card, .sp-mp-card {
+    background: #f8fbff !important;
+    border: 1px solid #c7d9ee !important;
+    color: #0f172a !important;
+  }
+  .sp-mp-card strong {
+    color: #1e3a8a !important;
+  }
+  .ing-pill-have {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    border-color: #86efac !important;
+  }
+  .ing-pill-miss {
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+    border-color: #fca5a5 !important;
+  }
+  .ing-pill-onlist {
+    background: #dbeafe !important;
+    color: #1e40af !important;
+    border-color: #93c5fd !important;
+  }
+  /* Shopping List table & badges */
+  .sp-shop-table td {
+    border-bottom: 1px solid #e2ecf7 !important;
+    color: #0f172a !important;
+  }
+  .sp-shop-table tr:hover td {
+    background: #f1f7fe !important;
+  }
+  .sp-aisle-badge {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border-color: #bae6fd !important;
+  }
+  .sp-for-tag {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border-color: #93c5fd !important;
+  }
+  .sp-btn-bought {
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    border-color: #86efac !important;
+  }
+  .sp-btn-del {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border-color: #fca5a5 !important;
+  }
+  /* Collapsible main section styling */
+  .sp-sec-hdr-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .sp-sec-toggle-btn {
+    padding: 4px 10px !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    border-radius: 7px !important;
+    background: #e0edfc !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+    white-space: nowrap;
+  }
+  .card.sp-section-collapsed > *:not(.sp-sec-keep) {
+    display: none !important;
+  }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+
+<style id="sp-widescreen-typography">
+  html {
+    font-size: 15px !important;
+  }
+  body {
+    padding: 16px 24px !important;
+  }
+  body { display: flex !important; flex-direction: column !important; align-items: center !important; padding: 14px 20px !important; }
+  .wrap, .container, main, body > div, body > section, header { max-width: 1760px !important; width: 96% !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; }
+  h1 {
+    font-size: 1.75rem !important;
+  }
+  h2 {
+    font-size: 1.28rem !important;
+  }
+  .sub {
+    font-size: 0.94rem !important;
+  }
+  button {
+    font-size: 0.9rem !important;
+    padding: 7px 13px !important;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    font-size: 0.96rem !important;
+    padding: 9px 12px !important;
+  }
+  .chip, .ing-pill-have, .ing-pill-miss, .ing-pill-onlist {
+    font-size: 0.9rem !important;
+    padding: 5px 11px !important;
+  }
+  .sp-shop-table {
+    font-size: 1rem !important;
+  }
+  .sp-shop-table th {
+    font-size: 0.85rem !important;
+    padding: 10px 12px !important;
+  }
+  .sp-shop-table td {
+    padding: 10px 12px !important;
+  }
+  .sp-aisle-badge, .sp-for-tag {
+    font-size: 0.82rem !important;
+    padding: 3px 9px !important;
+  }
+  /* Keep 2 wider columns in Recipe Masonry */
+  #recipesContainer {
+    column-count: 2 !important;
+    column-gap: 16px !important;
+  }
+  @media (max-width: 820px) {
+    #recipesContainer {
+      column-count: 1 !important;
+    }
+  }
+  /* 2-column Pantry staple category grid */
+  #spPantryCatsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+    margin-top: 8px;
+  }
+  @media (max-width: 820px) {
+    #spPantryCatsGrid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .sp-pantry-cat-box {
+    background: #f8fbff;
+    border: 1px solid #d5e4f5;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<script id="sp-widescreen-enhancer">
+(function() {
+  function applyWideLayoutHelpers() {
+    // 1. Group Pantry staple categories into a clean 2-column grid
+    var pantryCard = document.querySelector('.card, section.card');
+    if (pantryCard && !document.getElementById('spPantryCatsGrid')) {
+      var catLabels = Array.from(pantryCard.querySelectorAll('.cat-label, .sub')).filter(function(el) {
+        var next = el.nextElementSibling;
+        return next && (next.classList.contains('chips') || next.id === 'suggestedChips');
+      });
+      if (catLabels.length >= 2) {
+        var grid = document.createElement('div');
+        grid.id = 'spPantryCatsGrid';
+        catLabels[0].parentNode.insertBefore(grid, catLabels[0]);
+        catLabels.forEach(function(lbl) {
+          var chipsEl = lbl.nextElementSibling;
+          var box = document.createElement('div');
+          box.className = 'sp-pantry-cat-box';
+          lbl.style.marginTop = '0';
+          box.appendChild(lbl);
+          if (chipsEl) box.appendChild(chipsEl);
+          grid.appendChild(box);
+        });
+      }
+    }
+
+    // 2. Add 'Expand All' and 'Collapse All' quick buttons in the top header
+    var h1 = document.querySelector('h1');
+    if (h1 && !document.getElementById('spGlobalCollapseWrap')) {
+      var hdrRow = h1.parentElement && h1.parentElement.parentElement ? h1.parentElement.parentElement : h1.parentElement;
+      var btnBar = hdrRow ? hdrRow.querySelector('div:last-child') : null;
+      var wrap = document.createElement('div');
+      wrap.id = 'spGlobalCollapseWrap';
+      wrap.style.cssText = 'display:inline-flex;gap:6px;margin-right:8px;vertical-align:middle;';
+
+      var expAll = document.createElement('button');
+      expAll.type = 'button';
+      expAll.textContent = '▸ Expand All';
+      expAll.style.cssText = 'font-size:0.82rem;padding:5px 10px;background:#e0edfc;color:#1d4ed8;border-color:#bfdbfe;font-weight:600;';
+      expAll.onclick = function() {
+        document.querySelectorAll('.card.sp-section-collapsed .sp-sec-toggle-btn:not(.sp-sec-up):not(.sp-sec-dn)').forEach(function(b) { b.click(); });
+      };
+
+      var colAll = document.createElement('button');
+      colAll.type = 'button';
+      colAll.textContent = '▾ Collapse All';
+      colAll.style.cssText = 'font-size:0.82rem;padding:5px 10px;background:#e0edfc;color:#1d4ed8;border-color:#bfdbfe;font-weight:600;';
+      colAll.onclick = function() {
+        document.querySelectorAll('.card:not(.sp-section-collapsed) .sp-sec-toggle-btn:not(.sp-sec-up):not(.sp-sec-dn)').forEach(function(b) { b.click(); });
+      };
+
+      wrap.appendChild(expAll);
+      wrap.appendChild(colAll);
+      if (btnBar && btnBar !== h1.parentElement) {
+        btnBar.insertBefore(wrap, btnBar.firstChild);
+      } else if (h1.parentNode) {
+        h1.parentNode.appendChild(wrap);
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyWideLayoutHelpers);
+  } else {
+    applyWideLayoutHelpers();
+  }
+})();
+</script>
+<script id="sp-section-collapse-js">
+(function() {
+  function initCleanSections() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem('sp_collapsed_sections') || '{}'); } catch (e) {}
+    localStorage.removeItem('sp_section_order');
+
+    var cards = Array.from(document.querySelectorAll('.card, section.card')).filter(function(el) {
+      return !!el.querySelector('h2');
+    });
+    if (!cards.length) return;
+
+    function getSectionType(card) {
+      var txt = (card.querySelector('h2').textContent || '').toLowerCase();
+      if (txt.indexOf('recipe') !== -1) return 'recipes';
+      if (txt.indexOf('pantry') !== -1) return 'pantry';
+      if (txt.indexOf('shopping') !== -1) return 'shopping';
+      return 'other';
+    }
+
+    var priority = { recipes: 0, pantry: 1, shopping: 2, other: 3 };
+    var sortedCards = cards.slice().sort(function(a, b) {
+      return priority[getSectionType(a)] - priority[getSectionType(b)];
+    });
+
+    // Reorder sections in DOM: Recipes at the top, then Pantry, then Shopping List
+    var rootItems = sortedCards.map(function(card) {
+      var node = card;
+      while (node.parentNode && node.parentNode !== document.body && !node.parentNode.matches('.wrap, .container, main')) {
+        node = node.parentNode;
+      }
+      return { card: card, root: node };
+    });
+    var sharedParent = rootItems[0].root.parentNode;
+    if (sharedParent) { sharedParent.style.display = "flex"; sharedParent.style.flexDirection = "column"; sharedParent.style.gap = "14px"; rootItems.forEach(function(item, idx) { item.root.style.order = String(idx); });
+      rootItems.forEach(function(item) {
+        if (item.root.parentNode === sharedParent) {
+          sharedParent.appendChild(item.root);
+        }
+      });
+    }
+
+    sortedCards.forEach(function(card) {
+      var h2 = card.querySelector('h2');
+      if (!h2) return;
+      var type = getSectionType(card);
+
+      // Remove any stale buttons or keep-classes
+      card.querySelectorAll('.sp-sec-ctrl-group, .sp-sec-toggle-btn').forEach(function(el) { el.remove(); });
+      card.querySelectorAll('.sp-sec-keep').forEach(function(el) { el.classList.remove('sp-sec-keep'); });
+
+      // Move any search/quick input out of the H2 header bar into the collapsible card body
+      var h2Parent = h2.parentElement;
+      if (h2Parent && h2Parent !== card) {
+        Array.from(h2Parent.querySelectorAll('input')).forEach(function(inp) {
+          card.insertBefore(inp, h2Parent.nextSibling);
+        });
+      }
+
+      // Dedicated top bar on the outer .card so collapsing hides every child element cleanly
+      var topBar = document.createElement('div');
+      topBar.className = 'sp-sec-hdr-wrap sp-sec-keep';
+      topBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-bottom:8px;';
+      card.insertBefore(topBar, card.firstChild);
+      topBar.appendChild(h2);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sp-sec-toggle-btn';
+      btn.style.cssText = 'margin-left:auto;flex-shrink:0;';
+
+      function applyState(collapsed) {
+        card.classList.toggle('sp-section-collapsed', collapsed);
+        btn.textContent = collapsed ? '▸ Expand' : '▾ Collapse';
+        topBar.style.marginBottom = collapsed ? '0' : '8px';
+      }
+
+      btn.onclick = function(e) {
+        e.stopPropagation();
+        var next = !card.classList.contains('sp-section-collapsed');
+        applyState(next);
+        saved[type] = next;
+        localStorage.setItem('sp_collapsed_sections', JSON.stringify(saved));
+      };
+
+      h2.style.cursor = 'pointer';
+      h2.style.margin = '0';
+      h2.title = 'Click to expand/collapse section';
+      h2.onclick = function(e) {
+        if (e.target.closest('button')) return;
+        btn.click();
+      };
+
+      topBar.appendChild(btn);
+      applyState(!!saved[type]);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCleanSections);
+  } else {
+    initCleanSections();
+  }
+})();
+</script>
+<style id="sp-pdf-page2-style">
+  @media print {
+    .sp-pdf-page2 {
+      page-break-before: always !important;
+      break-before: page !important;
+      padding-top: 2px;
+    }
+    .sp-pdf-page2 .sp-pdf-hdr {
+      margin-bottom: 6px !important;
+      padding-bottom: 4px !important;
+    }
+    .sp-pdf-page2 .sp-pdf-hdr h1 {
+      font-size: 16px !important;
+      margin: 0 !important;
+    }
+    .sp-pdf-rec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+    .sp-pdf-rec-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 6px 8px;
+      background: #fff;
+    }
+    .sp-pdf-rec-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3px;
+      margin: 0 0 4px 0;
+    }
+    .sp-pdf-rec-card div {
+      font-size: 9.5px !important;
+      line-height: 1.28 !important;
+    }
+    .sp-pdf-rec-ing {
+      font-size: 9.5px !important;
+      line-height: 1.28 !important;
+      margin: 0 0 4px 0 !important;
+      padding-left: 13px !important;
+    }
+    .sp-pdf-rec-ing li {
+      margin-bottom: 1px !important;
+    }
+    .sp-pdf-rec-inst {
+      font-size: 9.2px !important;
+      line-height: 1.28 !important;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+  }
+</style>
+<script id="sp-pdf-page2-js">
+(function() {
+  window.spAppendChosenRecipesToPrintSheet = function appendChosenRecipesToPrintSheet() {
+    var sheet = document.getElementById('spPrintSheet');
+    if (!sheet) return;
+    var oldP2 = sheet.querySelector('.sp-pdf-page2');
+    if (oldP2) oldP2.remove();
+
+    var planIds = [];
+    if (typeof window.mealPlan !== 'undefined' && Array.isArray(window.mealPlan) && window.mealPlan.length) {
+      planIds = window.mealPlan;
+    } else {
+      try { planIds = JSON.parse(localStorage.getItem('smartPantry_mealPlan') || '[]'); } catch (e) {}
+    }
+
+    var allRecs = [];
+    if (typeof window.recipes !== 'undefined' && Array.isArray(window.recipes) && window.recipes.length) {
+      allRecs = window.recipes;
+    } else {
+      try { allRecs = JSON.parse(localStorage.getItem('smartPantry_recipes') || '[]'); } catch (e) {}
+    }
+
+    var chosen = planIds.map(function(id) {
+      return allRecs.find(function(r) { return String(r.id) === String(id); });
+    }).filter(Boolean);
+    if (!chosen.length) return;
+
+    var scale = (typeof window.batchScale === 'number' && window.batchScale > 0) ? window.batchScale : 1;
+
+    var p2 = document.createElement('div');
+    p2.className = 'sp-pdf-page2';
+
+    var hdr = document.createElement('div');
+    hdr.className = 'sp-pdf-hdr';
+    var h1 = document.createElement('h1');
+    h1.textContent = "This Week's Chosen Recipes";
+    var meta = document.createElement('div');
+    meta.className = 'sp-pdf-meta';
+    meta.textContent = chosen.length + (chosen.length === 1 ? ' Meal Planned' : ' Meals Planned');
+    hdr.appendChild(h1);
+    hdr.appendChild(meta);
+    p2.appendChild(hdr);
+
+    var grid = document.createElement('div');
+    grid.className = 'sp-pdf-rec-grid';
+
+    chosen.forEach(function(r) {
+      var card = document.createElement('div');
+      card.className = 'sp-pdf-rec-card';
+
+      var title = document.createElement('h3');
+      title.className = 'sp-pdf-rec-title';
+      title.textContent = r.name;
+      card.appendChild(title);
+
+      // 1. Time & Temperature banner (⏱ Prep: ... | Crock-Pot: ...)
+      if (r.timeTemp) {
+        var tt = document.createElement('div');
+        tt.style.cssText = 'color:#1d4ed8;font-weight:700;font-size:11px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #cbd5e1;';
+        tt.textContent = '⏱ ' + r.timeTemp;
+        card.appendChild(tt);
+      }
+
+      // 2. Exact Measurements (scaled to batchScale)
+      if (Array.isArray(r.measured) && r.measured.length) {
+        var mh = document.createElement('div');
+        mh.style.cssText = 'font-weight:700;font-size:11.5px;color:#15803d;margin-bottom:3px;';
+        mh.textContent = 'Exact Measurements (' + scale + 'x batch):';
+        card.appendChild(mh);
+
+        var ul = document.createElement('ul');
+        ul.className = 'sp-pdf-rec-ing';
+        r.measured.forEach(function(m) {
+          var li = document.createElement('li');
+          var st = document.createElement('strong');
+          st.textContent = (Math.round(m.qty * scale * 100) / 100) + ' ' + (m.unit || '');
+          li.appendChild(st);
+          li.appendChild(document.createTextNode(' ' + (m.item || '')));
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      } else if (Array.isArray(r.ingredients) && r.ingredients.length) {
+        var ulFallback = document.createElement('ul');
+        ulFallback.className = 'sp-pdf-rec-ing';
+        r.ingredients.forEach(function(ing) {
+          var li = document.createElement('li');
+          li.textContent = ing;
+          ulFallback.appendChild(li);
+        });
+        card.appendChild(ulFallback);
+      }
+
+      // 3. Numbered Directions
+      var stepsArr = Array.isArray(r.steps) ? r.steps : (Array.isArray(r.directions) ? r.directions : null);
+      if (stepsArr && stepsArr.length) {
+        var dh = document.createElement('div');
+        dh.style.cssText = 'font-weight:700;font-size:11.5px;color:#0f172a;margin:5px 0 3px 0;border-top:1px dotted #cbd5e1;padding-top:4px;';
+        dh.textContent = 'Directions:';
+        card.appendChild(dh);
+
+        stepsArr.forEach(function(step, sIdx) {
+          var stDiv = document.createElement('div');
+          stDiv.style.cssText = 'font-size:10.8px;line-height:1.38;color:#1e293b;margin-bottom:2px;';
+          stDiv.textContent = (/^\d+\./.test(step.trim()) ? '' : (sIdx + 1) + '. ') + step;
+          card.appendChild(stDiv);
+        });
+      } else if (r.instructions || r.directions) {
+        var dh2 = document.createElement('div');
+        dh2.style.cssText = 'font-weight:700;font-size:11.5px;color:#0f172a;margin:5px 0 3px 0;border-top:1px dotted #cbd5e1;padding-top:4px;';
+        dh2.textContent = 'Directions:';
+        card.appendChild(dh2);
+
+        var inst = document.createElement('div');
+        inst.className = 'sp-pdf-rec-inst';
+        inst.style.borderTop = 'none';
+        inst.style.paddingTop = '0';
+        inst.textContent = r.instructions || r.directions;
+        card.appendChild(inst);
+      }
+
+      grid.appendChild(card);
+    });
+
+    p2.appendChild(grid);
+    sheet.appendChild(p2);
+  };
+
+  window.addEventListener('beforeprint', window.spAppendChosenRecipesToPrintSheet);
+})();
+</script>
+</body></html>
+
+<script>window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");
+(function(){
+  const PACK_KEY = "smartPantry_pack_version", PACK_VER = "crockpot_8_v1";
+  const CORE_8 = [
+    { id:"cp_curry", name:"Coconut Chicken Curry", style:"Crock-Pot", timeTemp:"Prep: 10m | Crock-Pot: 6-7 hrs LOW (3-4 hrs HIGH) • 165°F",
+      ingredients:["chicken thighs","coconut milk","yellow onion","garlic","ginger","curry powder","tomato paste","chicken broth","lime","rice"],
+      measured:[{qty:2,unit:"lbs",item:"boneless skinless chicken thighs, chunked"},{qty:13.5,unit:"oz (1 can)",item:"full-fat coconut milk"},{qty:1,unit:"large",item:"yellow onion, diced + 4 garlic cloves + 1 tbsp ginger"},{qty:2.5,unit:"tbsp",item:"yellow curry powder + 2 tbsp tomato paste + 1/2 cup broth"},{qty:1,unit:"whole",item:"lime (juiced) + jasmine rice"}],
+      steps:"1. WHISK: Stir onion, garlic, ginger, curry powder, tomato paste, coconut milk, broth, and 1 tsp salt.\n2. COOK: Submerge chicken thighs; cook on LOW 6–7 hrs (HIGH 3–4 hrs).\n3. FINISH: Stir in lime juice and serve over rice." },
+    { id:"cp_roast", name:"Classic Crock-Pot Pot Roast", style:"Crock-Pot", timeTemp:"Prep: 15m | Crock-Pot: 8-9 hrs LOW (4-5 hrs HIGH) • 200°F+",
+      ingredients:["chuck roast","baby potatoes","carrots","yellow onion","garlic","beef broth","worcestershire sauce","thyme"],
+      measured:[{qty:3,unit:"lbs",item:"beef chuck roast, seasoned"},{qty:1.5,unit:"lbs",item:"baby potatoes + 1 lb carrots + 1 onion + 4 garlic cloves"},{qty:1,unit:"cup",item:"beef broth + 2 tbsp Worcestershire + 1 tsp thyme"}],
+      steps:"1. LAYER: Place veggies on bottom, top with seasoned chuck roast, pour broth + Worcestershire around.\n2. COOK: Cover on LOW 8–9 hrs until fork-tender; shred and spoon juices over." },
+    { id:"cp_mississippi", name:"Mississippi Chicken", style:"Crock-Pot", timeTemp:"Prep: 5m | Crock-Pot: 6-7 hrs LOW (3-4 hrs HIGH) • 165°F",
+      ingredients:["chicken breasts","ranch seasoning","au jus gravy mix","pepperoncini peppers","butter"],
+      measured:[{qty:2.5,unit:"lbs",item:"chicken breasts"},{qty:1,unit:"packet",item:"ranch seasoning + 1 packet au jus mix"},{qty:8,unit:"whole",item:"pepperoncini peppers + 1/4 cup brine + 4 tbsp butter"}],
+      steps:"1. DUMP: Place chicken in Crock-Pot; top with ranch, au jus, peppers, brine, and butter.\n2. COOK: Cover on LOW 6–7 hrs (HIGH 3–4 hrs), shred, and serve." },
+    { id:"cp_tortilla", name:"Chicken Tortilla Soup", style:"Crock-Pot", timeTemp:"Prep: 10m | Crock-Pot: 6-7 hrs LOW (3-4 hrs HIGH) • 165°F",
+      ingredients:["chicken breasts","black beans","corn","diced tomatoes","chicken broth","yellow onion","chili powder","cumin"],
+      measured:[{qty:1.5,unit:"lbs",item:"chicken breasts"},{qty:15,unit:"oz (1 can)",item:"black beans + 1.5 cups corn + 28 oz fire-roasted tomatoes"},{qty:4,unit:"cups",item:"chicken broth + 1 onion + 1 tbsp chili powder + 2 tsp cumin"}],
+      steps:"1. COMBINE: Add all ingredients to Crock-Pot.\n2. COOK: Cover on LOW 6–7 hrs (HIGH 3–4 hrs); shred chicken and serve with tortilla strips." },
+    { id:"cp_honeygarlic", name:"Honey Garlic Chicken", style:"Crock-Pot", timeTemp:"Prep: 5m | Crock-Pot: 5-6 hrs LOW (3 hrs HIGH) • 165°F",
+      ingredients:["chicken thighs","honey","soy sauce","garlic","ketchup","apple cider vinegar","cornstarch","rice"],
+      measured:[{qty:2.5,unit:"lbs",item:"chicken thighs"},{qty:0.5,unit:"cup",item:"honey + 1/2 cup soy sauce + 5 garlic cloves"},{qty:2,unit:"tbsp",item:"ketchup + 1 tbsp cider vinegar + 1 tbsp cornstarch"}],
+      steps:"1. WHISK: Whisk honey, soy sauce, garlic, ketchup, and vinegar; coat chicken.\n2. COOK: Cover on LOW 5–6 hrs; thicken with cornstarch slurry on HIGH 10m." },
+    { id:"cp_ragu", name:"Slow Cooker Beef Ragu", style:"Crock-Pot", timeTemp:"Prep: 10m | Crock-Pot: 8 hrs LOW (4-5 hrs HIGH) • 200°F+",
+      ingredients:["chuck roast","crushed tomatoes","tomato paste","yellow onion","garlic","beef broth","italian seasoning","pasta"],
+      measured:[{qty:2.5,unit:"lbs",item:"beef chuck roast, chunked"},{qty:28,unit:"oz (1 can)",item:"crushed tomatoes + 2 tbsp tomato paste + 1/2 cup beef broth"},{qty:1,unit:"medium",item:"onion + 5 garlic cloves + 2 tsp Italian seasoning + 1 lb pasta"}],
+      steps:"1. MIX: Stir tomatoes, paste, onion, garlic, broth, and seasoning; submerge beef.\n2. COOK: Cover on LOW 8 hrs; shred beef and toss with hot pasta." },
+    { id:"cp_enchilada", name:"Chicken Enchilada Casserole", style:"Crock-Pot", timeTemp:"Prep: 10m | Crock-Pot: 5-6 hrs LOW (3 hrs HIGH) • 165°F",
+      ingredients:["chicken breasts","enchilada sauce","green chiles","black beans","corn tortillas","monterey jack cheese","cumin"],
+      measured:[{qty:2,unit:"lbs",item:"chicken breasts"},{qty:19,unit:"oz (1 can)",item:"enchilada sauce + 4 oz green chiles + 15 oz black beans"},{qty:8,unit:"whole",item:"corn tortillas (strips) + 2 cups Monterey Jack cheese"}],
+      steps:"1. SIMMER: Cook chicken, sauce, chiles, beans, and cumin on LOW 5–6 hrs.\n2. FOLD & MELT: Shred chicken, fold in tortillas + half cheese; top with rest for 10m." },
+    { id:"cp_swbeef", name:"Southwestern Beef & Rice", style:"Crock-Pot", timeTemp:"Prep: 10m | Crock-Pot: 4-5 hrs LOW (2.5 hrs HIGH) • 160°F",
+      ingredients:["ground beef","kidney beans","diced tomatoes","bell pepper","yellow onion","beef broth","taco seasoning","cheddar cheese"],
+      measured:[{qty:1.5,unit:"lbs",item:"browned ground beef"},{qty:15,unit:"oz (1 can)",item:"kidney beans + 14.5 oz Rotel tomatoes + 1 pepper + 1 onion"},{qty:1.5,unit:"cups",item:"beef broth + 2 tbsp taco seasoning + 1 cup parboiled rice + 1.5 cups cheddar"}],
+      steps:"1. LOAD: Cook beef, beans, tomatoes, veggies, seasoning, and broth on LOW 4 hrs.\n2. FINISH: Stir in rice for 40m, then melt cheddar on top for 5m." }
+  ];
+
+  const BONUS_8 = [
+    { id:"cp_whitechili", name:"White Chicken Chili", style:"Crock-Pot", timeTemp:"6-7 hrs LOW • 165°F", ingredients:["chicken breasts","cannellini beans","green chiles","chicken broth","yellow onion","cumin","cream cheese"],
+      measured:[{qty:1.5,unit:"lbs",item:"chicken breasts + 30 oz cannellini beans + 8 oz green chiles"},{qty:3,unit:"cups",item:"chicken broth + 1 onion + 2 tsp cumin + 4 oz cream cheese"}],
+      steps:"1. COOK: Simmer chicken, beans, chiles, onion, cumin, and broth on LOW 6–7 hrs.\n2. FINISH: Shred chicken and stir in cubed cream cheese." },
+    { id:"cp_carnitas", name:"Crispy Pork Carnitas", style:"Crock-Pot", timeTemp:"8-9 hrs LOW • 200°F+", ingredients:["pork shoulder","orange","lime","garlic","yellow onion","cumin","oregano"],
+      measured:[{qty:3.5,unit:"lbs",item:"pork shoulder + juice of 1 orange & 2 limes"},{qty:1,unit:"large",item:"onion + 5 garlic cloves + 1 tbsp cumin + 2 tsp oregano"}],
+      steps:"1. COOK: Cook seasoned pork with citrus, onion, and garlic on LOW 8–9 hrs.\n2. CRISP: Shred and broil 4m on a sheet pan." },
+    { id:"cp_tuscan", name:"Creamy Tuscan Garlic Chicken", style:"Crock-Pot", timeTemp:"4-5 hrs LOW • 165°F", ingredients:["chicken breasts","sun-dried tomatoes","spinach","garlic","chicken broth","heavy cream","parmesan cheese"],
+      measured:[{qty:2,unit:"lbs",item:"chicken breasts + 1/2 cup sun-dried tomatoes + 4 garlic cloves"},{qty:0.75,unit:"cup",item:"chicken broth + 1/2 cup heavy cream + 1/2 cup Parmesan + 3 cups spinach"}],
+      steps:"1. COOK: Cook chicken, sun-dried tomatoes, garlic, and broth on LOW 4–5 hrs.\n2. FINISH: Stir in cream, Parmesan, and spinach for 10m." },
+    { id:"cp_stroganoff", name:"Slow Cooker Beef Stroganoff", style:"Crock-Pot", timeTemp:"7-8 hrs LOW • 195°F", ingredients:["beef stew meat","mushrooms","yellow onion","beef broth","worcestershire sauce","sour cream","egg noodles"],
+      measured:[{qty:2,unit:"lbs",item:"beef stew meat + 8 oz mushrooms + 1 onion"},{qty:1.5,unit:"cups",item:"beef broth + 2 tbsp Worcestershire + 3/4 cup sour cream + 12 oz egg noodles"}],
+      steps:"1. COOK: Simmer beef, mushrooms, onion, broth, and Worcestershire on LOW 7–8 hrs.\n2. FINISH: Stir in sour cream and serve over noodles." },
+    { id:"cp_meatballs", name:"Slow Cooker Marinara Meatballs", style:"Crock-Pot", timeTemp:"4-5 hrs LOW • 165°F", ingredients:["frozen meatballs","marinara sauce","garlic","italian seasoning","mozzarella cheese","hoagie rolls"],
+      measured:[{qty:2,unit:"lbs",item:"frozen meatballs + 48 oz marinara sauce"},{qty:2,unit:"cups",item:"shredded mozzarella + hoagie rolls"}],
+      steps:"1. DUMP: Heat meatballs, marinara, garlic, and Italian seasoning on LOW 4–5 hrs.\n2. SERVE: Pile into hoagie rolls with melted mozzarella." },
+    { id:"cp_jambalaya", name:"Crock-Pot Chicken & Sausage Jambalaya", style:"Crock-Pot", timeTemp:"5-6 hrs LOW • 165°F", ingredients:["chicken breasts","andouille sausage","diced tomatoes","bell pepper","celery","chicken broth","cajun seasoning","rice"],
+      measured:[{qty:1.5,unit:"lbs",item:"chicken breasts + 12 oz andouille sausage + 28 oz diced tomatoes"},{qty:1.5,unit:"cups",item:"broth + 1 pepper + 2 celery stalks + 2 tbsp Cajun seasoning + 2 cups cooked rice"}],
+      steps:"1. COOK: Simmer meats, veggies, tomatoes, broth, and seasoning on LOW 5–6 hrs.\n2. FOLD: Stir in warm cooked rice." },
+    { id:"cp_wildrice", name:"Creamy Chicken & Wild Rice Soup", style:"Crock-Pot", timeTemp:"6-7 hrs LOW • 165°F", ingredients:["chicken breasts","wild rice blend","carrots","celery","yellow onion","chicken broth","heavy cream"],
+      measured:[{qty:1.5,unit:"lbs",item:"chicken breasts + 1 cup uncooked wild rice blend"},{qty:6,unit:"cups",item:"chicken broth + 3 carrots + 3 celery stalks + 1 onion + 1/2 cup heavy cream"}],
+      steps:"1. COOK: Simmer chicken, rice, veggies, and broth on LOW 6–7 hrs.\n2. FINISH: Shred chicken and stir in heavy cream." },
+    { id:"cp_barbacoa", name:"Chipotle Beef Barbacoa", style:"Crock-Pot", timeTemp:"8 hrs LOW • 200°F+", ingredients:["chuck roast","chipotle peppers in adobo","beef broth","apple cider vinegar","garlic","cumin","lime"],
+      measured:[{qty:3,unit:"lbs",item:"chuck roast + 3 chipotle peppers in adobo"},{qty:0.75,unit:"cup",item:"beef broth + 2 tbsp cider vinegar + 2 limes + 5 garlic cloves + 1 tbsp cumin"}],
+      steps:"1. COOK: Nest beef in chipotle-citrus broth on LOW 8 hrs.\n2. SHRED: Shred beef into juices for tacos or bowls." }
+  ];
+
+  function applyPack(list, mode) {
+    if (mode === "replace") { recipes.length = 0; list.forEach(r => recipes.push(Object.assign({}, r))); }
+    else {
+      const seen = new Set(recipes.map(r => r.name.toLowerCase().trim()));
+      list.forEach(r => { if (!seen.has(r.name.toLowerCase().trim())) recipes.push(Object.assign({ id:"cp_"+Date.now()+"_"+Math.random().toString(36).slice(2,6) }, r)); });
+    }
+    if (typeof saveAll === "function") saveAll();
+    if (typeof render === "function") render();
+  }
+
+  if (localStorage.getItem(PACK_KEY) !== PACK_VER) { applyPack(CORE_8, "replace"); localStorage.setItem(PACK_KEY, PACK_VER); }
+
+  const container = document.getElementById("recipesContainer");
+  if (container && !document.getElementById("packManagerBar")) {
+    const bar = document.createElement("div");
+    bar.id = "packManagerBar";
+    bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding:10px 12px;background:var(--card,#1e293b);border:1px solid var(--border,#334155);border-radius:10px;";
+    const mkBtn = (txt, color, fn) => { const b = document.createElement("button"); b.type="button"; b.textContent=txt; b.style.cssText="padding:6px 10px;border-radius:6px;border:1px solid "+color+";background:transparent;color:var(--text,#f8fafc);cursor:pointer;font-size:12px;font-weight:600;"; b.onclick=fn; return b; };
+    const lbl = document.createElement("span"); lbl.style.cssText="font-weight:700;font-size:13px;color:var(--accent,#38bdf8);"; lbl.textContent="🍲 Crock-Pot Packs:";
+    const b1 = mkBtn("+ Expand (+8 More Crock-Pot Meals)", "var(--blue,#3b82f6)", () => { const n=recipes.length; applyPack(BONUS_8,"append"); alert("Added "+(recipes.length-n)+" recipes! Total: "+recipes.length); });
+    const b2 = mkBtn("📥 Import JSON Pack", "var(--accent,#10b981)", () => { const s=prompt("Paste JSON array of recipes:"); if(!s)return; try{ const p=JSON.parse(s); if(!Array.isArray(p))throw new Error("Must be JSON array"); applyPack(p, confirm("OK = Append, Cancel = Replace all")?"append":"replace"); }catch(e){alert("Invalid JSON: "+e.message);} });
+    const b3 = mkBtn("↺ Wipe & Reset to Core 8", "#ef4444", () => { if(confirm("Wipe all recipes and reset to Core 8 (incl. Coconut Chicken Curry)?")){ applyPack(CORE_8,"replace"); localStorage.setItem(PACK_KEY,PACK_VER); } });
+    b3.style.marginLeft = "auto";
+    bar.append(lbl, b1, b2, b3);
+    container.parentNode.insertBefore(bar, container);
+  }
+
+  const origAdd = addCustomRecipe;
+  addCustomRecipe = function(){ const tt=document.getElementById("recTimeTemp").value.trim(); origAdd(); if(recipes[0]){ recipes[0].timeTemp=tt||("Cook in "+recipes[0].style+" until done"); document.getElementById("recTimeTemp").value=""; saveAll(); } };
+
+  const prevRender = render;
+  render = function(){
+    prevRender();
+    const cards = document.querySelectorAll("#recipesContainer .recipe-card");
+    const sorted = recipes.map(r => Object.assign({}, r, { missing: r.ingredients.filter(i => !pantry.has(norm(i))) })).sort((a,b) => a.missing.length - b.missing.length);
+    cards.forEach((c, idx) => {
+      const r = sorted[idx]; if(!r || !openRecipes.has(r.id)) return;
+      const sb = c.querySelector(".steps-box"); if(!sb) return;
+      sb.innerHTML = "";
+      if(r.timeTemp){ const d=document.createElement("div"); d.style.cssText="color:var(--blue);font-weight:600;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);"; d.textContent="⏱️ "+r.timeTemp; sb.appendChild(d); }
+      if(r.measured && r.measured.length){
+        const mh=document.createElement("div"); mh.style.cssText="font-weight:600;margin-bottom:4px;color:var(--accent);"; mh.textContent="Exact Measurements ("+batchScale+"x batch):"; sb.appendChild(mh);
+        const ul=document.createElement("ul"); ul.style.cssText="margin:0 0 10px 18px;padding:0;";
+        r.measured.forEach(m => { const li=document.createElement("li"), st=document.createElement("strong"); st.textContent=(Math.round(m.qty*batchScale*100)/100)+" "+m.unit; li.append(st," "+m.item); ul.appendChild(li); });
+        sb.appendChild(ul);
+      }
+      const dh=document.createElement("div"); dh.style.cssText="font-weight:600;margin-bottom:4px;color:var(--text);"; dh.textContent="Directions:";
+      const db=document.createElement("div"); db.style.whiteSpace="pre-line"; db.textContent=r.steps||"";
+      sb.append(dh, db);
+    });
+  };
+    (async function autoHideOllama() {
+    const chefEl = Array.from(document.querySelectorAll("div,section,aside,details")).find(el => /leftover chef|11434|ollama/i.test(el.textContent || "") && el.querySelector("button,textarea,input"));
+    if (!chefEl) return;
+    const prevDisplay = chefEl.style.display;
+    chefEl.style.display = "none";
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 900);
+      const res = await fetch("http://localhost:11434/api/tags", { signal: ctrl.signal });
+      clearTimeout(t);
+      if (res.ok) chefEl.style.display = prevDisplay || "";
+    } catch (_) {}
+  })();
+    })();
+</script>
+
+<style>
+  body { max-width: 960px !important; margin: 0 auto !important; padding: 16px 18px 64px !important; }
+  header { flex-wrap: wrap !important; gap: 12px !important; margin-bottom: 14px !important; }
+  .grid-2 { display: block !important; }
+  section.card { width: 100% !important; max-width: 100% !important; margin: 0 0 18px 0 !important; box-sizing: border-box !important; }
+  .sp-tabs { position: sticky; top: 8px; z-index: 100; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; margin: 0 0 18px 0; background: rgba(15,23,42,0.96); backdrop-filter: blur(12px); border: 1px solid var(--border,#334155); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  .sp-tab-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: var(--muted,#94a3b8); font-weight: 700; font-size: 13.5px; cursor: pointer; transition: all 0.15s; }
+  .sp-tab-btn:hover { background: rgba(255,255,255,0.09); color: var(--text,#f8fafc); }
+  .sp-tab-btn.active { background: var(--blue,#3b82f6); border-color: var(--blue,#3b82f6); color: #fff; box-shadow: 0 3px 12px rgba(59,130,246,0.4); }
+  .sp-badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(0,0,0,0.3); }
+  .sp-hidden-tab { display: none !important; }
+  .sp-card-collapsed > *:not(:first-child) { display: none !important; }
+  .sp-sec-toggle { margin-left: auto; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border,#334155); background: rgba(255,255,255,0.05); color: var(--muted,#94a3b8); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .sp-sec-toggle:hover { color: var(--text,#f8fafc); border-color: var(--accent,#38bdf8); }
+  .sp-accordion { border: 1px solid var(--border,#334155); border-radius: 10px; background: rgba(255,255,255,0.02); margin: 12px 0; overflow: hidden; }
+  .sp-accordion > summary { list-style: none; cursor: pointer; padding: 10px 14px; font-weight: 700; font-size: 13px; color: var(--accent,#38bdf8); display: flex; align-items: center; justify-content: space-between; user-select: none; background: rgba(255,255,255,0.025); }
+  .sp-accordion > summary::-webkit-details-marker { display: none; }
+  .sp-accordion > summary::after { content: "▾"; font-size: 14px; transition: transform 0.2s; }
+  .sp-accordion:not([open]) > summary::after { transform: rotate(-90deg); }
+  .sp-accordion-body { padding: 12px 14px; border-top: 1px solid var(--border,#334155); }
+  .sp-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; padding: 10px 12px; background: rgba(15,23,42,0.6); border: 1px solid var(--border,#334155); border-radius: 10px; }
+  .sp-filter-bar input, .sp-filter-bar select { flex: 1; min-width: 155px; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border,#334155); background: var(--bg,#0f172a); color: var(--text,#f8fafc); font-size: 13px; }
+  .sp-pill { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border,#334155); background: transparent; color: var(--muted,#94a3b8); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .sp-pill.active { background: var(--accent,#10b981); color: #06281e; border-color: var(--accent,#10b981); }
+  .sp-del-btn { padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(239,68,68,0.55); background: rgba(239,68,68,0.14); color: #fca5a5; font-size: 11.5px; font-weight: 600; cursor: pointer; margin-left: auto; }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<script>window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");
+(function(){
+  let recQ = "", recMode = "all", recSort = "missing", pantrySort = "az", shopQ = "", shopSort = "unchecked";
+  const wrapAcc = (el, title, open) => {
+    if (!el || el.closest(".sp-accordion")) return;
+    const det = document.createElement("details"); det.className = "sp-accordion"; if (open) det.open = true;
+    const sum = document.createElement("summary"); sum.textContent = title;
+    const body = document.createElement("div"); body.className = "sp-accordion-body";
+    el.parentNode.insertBefore(det, el); body.appendChild(el); det.append(sum, body);
+  };
+
+  // Locate the 4 exact section.card panels
+  const cards = Array.from(document.querySelectorAll("section.card"));
+  const pPanel = cards.find(s => s.querySelector("#pantryList"));
+  const cPanel = cards.find(s => s.querySelector("#ollamaModel"));
+  const rPanel = cards.find(s => s.querySelector("#recipesContainer"));
+  const sPanel = cards.find(s => s.querySelector("#shoppingContainer"));
+
+  // Make every main section.card collapsible via a header toggle button
+  cards.forEach(sec => {
+    const hdr = sec.firstElementChild;
+    if (!hdr || hdr.querySelector(".sp-sec-toggle")) return;
+    if (getComputedStyle(hdr).display !== "flex") {
+      hdr.style.display = "flex"; hdr.style.alignItems = "center"; hdr.style.justifyContent = "space-between"; hdr.style.gap = "8px";
+    }
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "sp-sec-toggle"; btn.textContent = "▾ Collapse";
+    btn.onclick = e => { e.stopPropagation(); const col = sec.classList.toggle("sp-card-collapsed"); btn.textContent = col ? "▸ Expand" : "▾ Collapse"; };
+    let hdrMp = hdr.querySelector(".sp-hdr-mp");
+if (!hdrMp) {
+  hdrMp = document.createElement("button");
+  hdrMp.type = "button";
+  hdrMp.className = "sp-hdr-mp";
+  hdr.appendChild(hdrMp);
+}
+const isPlanned = Array.isArray(mealPlan) && mealPlan.includes(rid);
+hdrMp.textContent = isPlanned ? "📅 Planned" : "+ Meal Plan";
+hdrMp.title = isPlanned ? "Click to remove from Meal Plan" : "Add to This Week's Meal Plan & send missing items to Shopping List";
+hdrMp.style.cssText = isPlanned
+  ? "padding:3px 8px;font-size:0.75rem;border-radius:6px;background:rgba(59,130,246,0.22);color:#60a5fa;border:1px solid rgba(59,130,246,0.5);font-weight:600;cursor:pointer;margin-right:4px;"
+  : "padding:3px 8px;font-size:0.75rem;border-radius:6px;background:rgba(59,130,246,0.1);color:#93c5fd;border:1px solid rgba(59,130,246,0.35);cursor:pointer;margin-right:4px;";
+hdrMp.onclick = (e) => {
+  e.stopPropagation();
+  if (isPlanned) removeFromMealPlan(rid);
+  else addRecipeToMealPlan(rid);
+};
+hdr.appendChild(btn);hdr.onclick=(e)=>{if(e.target.closest("button"))return;btn.click();};
+  });
+
+  // Build Sticky Navigation Bar right after <header>
+  const headerEl = document.querySelector("header");
+  const tabBar = document.createElement("nav"); tabBar.className = "sp-tabs";
+  const tabs = [
+    { key: "recipes", label: "🍲 Crock-Pot Recipes", panel: rPanel, badge: "badgeRecipes" },
+    { key: "pantry", label: "🥫 My Pantry", panel: pPanel, badge: "badgePantry" },
+    { key: "shopping", label: "🛒 Shopping List", panel: sPanel, badge: "badgeShop" }
+  ];
+  if (cPanel) tabs.push({ key: "chef", label: "👨‍🍳 Leftover Chef (AI)", panel: cPanel, isChef: true });
+
+  const switchTab = key => {
+    tabBar.querySelectorAll(".sp-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === key));
+    if (key === "all") {
+      cards.forEach(s => { if (s === cPanel && tabBar.querySelector('[data-tab="chef"]')?.style.display === "none") return; s.classList.remove("sp-hidden-tab"); });
+    } else {
+      tabs.forEach(t => { if (t.panel) t.panel.classList.toggle("sp-hidden-tab", t.key !== key); });
+    }
+  };
+
+  tabs.forEach(t => {
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "sp-tab-btn"; btn.dataset.tab = t.key; btn.textContent = t.label + " ";
+    if (t.badge) { const sp = document.createElement("span"); sp.id = t.badge; sp.className = "sp-badge"; sp.textContent = "0"; btn.appendChild(sp); }
+    if (t.isChef) btn.style.display = "none";
+    btn.onclick = () => switchTab(t.key);
+    tabBar.appendChild(btn);
+  });
+  const allBtn = document.createElement("button"); allBtn.type = "button"; allBtn.className = "sp-tab-btn"; allBtn.dataset.tab = "all"; allBtn.textContent = "📚 All Sections"; allBtn.style.marginLeft = "auto";
+  allBtn.onclick = () => switchTab("all");
+  tabBar.appendChild(allBtn);
+
+  if (headerEl && headerEl.parentNode) headerEl.parentNode.insertBefore(tabBar, headerEl.nextSibling);
+
+  // Recipes Filter + Sort + Collapsible New Recipe Form
+  const recipesEl = document.getElementById("recipesContainer");
+  if (recipesEl) {
+    const bar = document.createElement("div"); bar.className = "sp-filter-bar";
+    const inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "🔍 Filter recipes by name or ingredient...";
+    inp.oninput = () => { recQ = inp.value.trim().toLowerCase(); render(); };
+    const pill = (txt, val) => {
+      const p = document.createElement("button"); p.type = "button"; p.className = "sp-pill" + (recMode === val ? " active" : ""); p.textContent = txt;
+      p.onclick = () => { recMode = val; bar.querySelectorAll(".sp-pill").forEach(x => x.classList.remove("active")); p.classList.add("active"); render(); };
+      return p;
+    };
+    const rSel = document.createElement("select");
+    [["missing","Sort: Fewest Missing"], ["az","Sort: Name (A → Z)"], ["za","Sort: Name (Z → A)"], ["time","Sort: Fastest Cook"]].forEach(([v,t]) => { const o=document.createElement("option"); o.value=v; o.textContent=t; rSel.appendChild(o); });
+    rSel.onchange = () => { recSort = rSel.value; render(); };
+    bar.append(inp, pill("All", "all"), pill("✅ Ready Now", "ready"), pill("🟡 Missing ≤2", "almost"), rSel);
+    recipesEl.parentNode.insertBefore(bar, recipesEl);
+
+    const nrf = document.getElementById("newRecipeForm");
+    if (nrf) { nrf.style.display = "block"; wrapAcc(nrf, "➕ Add Custom Recipe", false); }
+  }
+
+  // Pantry Sort + Collapsible Inventory & Staples
+  const pFilter = document.getElementById("pantryFilter");
+  if (pFilter && pFilter.parentElement) {
+    const pSel = document.createElement("select");
+    pSel.style.cssText = "padding:5px 8px;border-radius:7px;border:1px solid var(--border,#334155);background:var(--bg,#0f172a);color:var(--text,#f8fafc);font-size:12.5px;";
+    [["az","Sort: A → Z"], ["za","Sort: Z → A"], ["recent","Sort: Recent First"]].forEach(([v,t]) => { const o=document.createElement("option"); o.value=v; o.textContent=t; pSel.appendChild(o); });
+    pSel.onchange = () => { pantrySort = pSel.value; render(); };
+    pFilter.parentElement.insertBefore(pSel, pFilter.nextSibling);
+  }
+  const pantryEl = document.getElementById("pantryList");
+  if (pantryEl) wrapAcc(pantryEl, "📦 Current Pantry Inventory (Click to Collapse/Expand)", true);
+  const staplesEl = document.getElementById("staplesContainer");
+  if (staplesEl) wrapAcc(staplesEl, "⚡ Quick-Add Pantry Staples", false);
+
+  // Shopping Filter + Sort + Quick-Add
+  const shopEl = document.getElementById("shoppingContainer");
+  if (shopEl) {
+    const sBar = document.createElement("div"); sBar.className = "sp-filter-bar";
+    const sf = document.createElement("input"); sf.type = "search"; sf.placeholder = "🔍 Filter shopping list...";
+    sf.oninput = () => { shopQ = sf.value.trim().toLowerCase(); render(); };
+    const sa = document.createElement("input"); sa.type = "text"; sa.placeholder = "➕ Add item...";
+    const sel = document.createElement("select");
+    ["Produce", "Meat & Dairy", "Canned & Dry Goods", "Sauces & Spices"].forEach(a => { const o=document.createElement("option"); o.value=a; o.textContent=a; sel.appendChild(o); });
+    const sSort = document.createElement("select");
+    [["unchecked","Sort: Unchecked First"], ["az","Sort: A → Z"], ["za","Sort: Z → A"]].forEach(([v,t]) => { const o=document.createElement("option"); o.value=v; o.textContent=t; sSort.appendChild(o); });
+    sSort.onchange = () => { shopSort = sSort.value; render(); };
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "primary"; btn.textContent = "Add";
+    const doAdd = () => { const v = sa.value.trim(); if (!v) return; shoppingList.push({ name: v, aisle: sel.value, checked: false }); sa.value = ""; if (typeof saveAll === "function") saveAll(); render(); };
+    btn.onclick = doAdd; sa.onkeydown = e => { if (e.key === "Enter") doAdd(); };
+    sBar.append(sf, sa, sel, sSort, btn);
+    shopEl.parentNode.insertBefore(sBar, shopEl);
+  }
+
+  const parseHours = str => { const m = (str || "").match(/(\d+(?:\.\d+)?)\s*hr/i); return m ? parseFloat(m[1]) : 99; };
+
+  const baseRender = render;
+  render = function() {
+    baseRender();
+    const bR = document.getElementById("badgeRecipes"), bP = document.getElementById("badgePantry"), bS = document.getElementById("badgeShop");
+    if (bR) bR.textContent = recipes.length; if (bP) bP.textContent = pantry.size; if (bS) bS.textContent = shoppingList.length;
+
+    const rc = document.getElementById("recipesContainer");
+    if (rc) {
+      const rCards = Array.from(rc.querySelectorAll(".recipe-card"));
+      const enriched = rCards.map(c => {
+        const title = (c.querySelector(".recipe-header strong")?.textContent || "").trim();
+        const rObj = recipes.find(r => r.name === title) || { name: title, ingredients: [], timeTemp: "" };
+        const miss = rObj.ingredients.filter(i => !pantry.has(norm(i))).length;
+        return { el: c, r: rObj, miss };
+      });
+      enriched.sort((a, b) => {
+        if (recSort === "az") return a.r.name.localeCompare(b.r.name);
+        if (recSort === "za") return b.r.name.localeCompare(a.r.name);
+        if (recSort === "time") return parseHours(a.r.timeTemp) - parseHours(b.r.timeTemp);
+        return a.miss - b.miss;
+      });
+      enriched.forEach(x => {
+        const mTxt = !recQ || x.r.name.toLowerCase().includes(recQ) || x.r.ingredients.some(i => i.toLowerCase().includes(recQ));
+        const mRdy = recMode === "all" || (recMode === "ready" && x.miss === 0) || (recMode === "almost" && x.miss > 0 && x.miss <= 2);
+        x.el.style.display = (mTxt && mRdy) ? "" : "none";
+        rc.appendChild(x.el);
+      });
+    }
+
+    const pl = document.getElementById("pantryList");
+    if (pl) {
+      const tags = Array.from(pl.querySelectorAll(".tag"));
+      if (tags.length > 1) {
+        const orderArr = Array.from(pantry);
+        tags.sort((a, b) => {
+          const ta = (a.querySelector("span")?.textContent || "").trim();
+          const tb = (b.querySelector("span")?.textContent || "").trim();
+          if (pantrySort === "za") return tb.localeCompare(ta);
+          if (pantrySort === "recent") return orderArr.indexOf(tb) - orderArr.indexOf(ta);
+          return ta.localeCompare(tb);
+        });
+        tags.forEach(t => pl.appendChild(t));
+      }
+    }
+
+    if (shopEl) {
+      Array.from(shopEl.querySelectorAll(".aisle-block")).forEach(block => {
+        const title = (block.querySelector(".aisle-title") || {}).textContent || "Items";
+        const rows = Array.from(block.querySelectorAll(".shop-item"));
+        rows.sort((a, b) => {
+          const ca = a.querySelector("input[type=checkbox]")?.checked ? 1 : 0;
+          const cb = b.querySelector("input[type=checkbox]")?.checked ? 1 : 0;
+          const ta = (a.querySelector("span")?.textContent || "").trim();
+          const tb = (b.querySelector("span")?.textContent || "").trim();
+          if (shopSort === "unchecked" && ca !== cb) return ca - cb;
+          if (shopSort === "za") return tb.localeCompare(ta);
+          return ta.localeCompare(tb);
+        });
+        let vis = 0;
+        rows.forEach(row => {
+          const txt = (row.querySelector("span")?.textContent || row.textContent || "").trim();
+          const show = !shopQ || txt.toLowerCase().includes(shopQ);
+          row.style.display = show ? "flex" : "none";
+          if (show) vis++;
+          if (!row.querySelector(".sp-del-btn")) {
+            const del = document.createElement("button"); del.type = "button"; del.className = "sp-del-btn"; del.textContent = "Delete";
+            del.onclick = e => { e.stopPropagation(); const i = shoppingList.findIndex(s => s.name === txt && s.aisle === title); if (i > -1) shoppingList.splice(i, 1); if (typeof saveAll === "function") saveAll(); render(); };
+            row.appendChild(del);
+          }
+        });
+        const det = document.createElement("details"); det.className = "sp-accordion"; det.open = true; det.style.display = vis > 0 ? "" : "none";
+        const sum = document.createElement("summary"); sum.textContent = title + " (" + vis + ")";
+        const body = document.createElement("div"); body.className = "sp-accordion-body";
+        rows.forEach(r => body.appendChild(r)); det.append(sum, body); block.replaceWith(det);
+      });
+    }
+  };
+
+  (async () => {
+    const cBtn = tabBar.querySelector('[data-tab="chef"]'); if (!cBtn) return;
+    try { const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 900); const res = await fetch("http://localhost:11434/api/tags", { signal: ctrl.signal }); clearTimeout(t); if (res.ok) cBtn.style.display = "inline-flex"; } catch (_) {}
+  })();
+
+  switchTab("recipes");
+  render();
+})();
+</script>
+
+<style>
+  .recipe-card.sp-rec-collapsed > *:not(:first-child) { display: none !important; }
+  .sp-rec-toggle { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border,#334155); background: rgba(255,255,255,0.06); color: var(--accent,#38bdf8); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .sp-rec-toggle:hover { background: rgba(56,189,248,0.16); }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<script>window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");
+(function(){
+  const collapsedRecs = new Set();
+  let initializedDefault = false;
+
+  // Add Expand All / Collapse All buttons to the Recipes filter bar
+  const recBar = document.querySelector("#recipesContainer")?.parentElement?.querySelector(".sp-filter-bar");
+  if (recBar && !recBar.querySelector("#btnToggleAllRecs")) {
+    const btnAll = document.createElement("button");
+    btnAll.id = "btnToggleAllRecs";
+    btnAll.type = "button";
+    btnAll.className = "sp-pill";
+    btnAll.textContent = "↕ Expand / Collapse All";
+    btnAll.onclick = () => {
+      const anyOpen = recipes.some(r => !collapsedRecs.has(r.id));
+      if (anyOpen) recipes.forEach(r => collapsedRecs.add(r.id));
+      else collapsedRecs.clear();
+      render();
+    };
+    recBar.appendChild(btnAll);
+  }
+
+  const prevRender = render;
+  render = function() {
+    prevRender();
+    // Collapse all recipe cards by default on initial load so the list stays scannable
+    if (!initializedDefault && Array.isArray(recipes) && recipes.length) {
+      recipes.forEach(r => collapsedRecs.add(r.id));
+      initializedDefault = true;
+    }
+
+    document.querySelectorAll("#recipesContainer .recipe-card").forEach(card => {
+      const hdr = card.querySelector(".recipe-header") || card.firstElementChild;
+      if (!hdr) return;
+      const title = (hdr.querySelector("strong")?.textContent || "").trim();
+      const rObj = recipes.find(r => r.name === title);
+      const rid = rObj ? rObj.id : title;
+
+      const isCollapsed = collapsedRecs.has(rid);
+      card.classList.toggle("sp-rec-collapsed", isCollapsed);
+
+      let btn = hdr.querySelector(".sp-rec-toggle");
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sp-rec-toggle";
+        let hdrMp = hdr.querySelector(".sp-hdr-mp");
+if (!hdrMp) {
+  hdrMp = document.createElement("button");
+  hdrMp.type = "button";
+  hdrMp.className = "sp-hdr-mp";
+  hdr.appendChild(hdrMp);
+}
+const isPlanned = Array.isArray(mealPlan) && mealPlan.includes(rid);
+hdrMp.textContent = isPlanned ? "📅 Planned" : "+ Meal Plan";
+hdrMp.title = isPlanned ? "Click to remove from Meal Plan" : "Add to This Week's Meal Plan & send missing items to Shopping List";
+hdrMp.style.cssText = isPlanned
+  ? "padding:3px 8px;font-size:0.75rem;border-radius:6px;background:rgba(59,130,246,0.22);color:#60a5fa;border:1px solid rgba(59,130,246,0.5);font-weight:600;cursor:pointer;margin-right:4px;"
+  : "padding:3px 8px;font-size:0.75rem;border-radius:6px;background:rgba(59,130,246,0.1);color:#93c5fd;border:1px solid rgba(59,130,246,0.35);cursor:pointer;margin-right:4px;";
+hdrMp.onclick = (e) => {
+  e.stopPropagation();
+  if (isPlanned) removeFromMealPlan(rid);
+  else addRecipeToMealPlan(rid);
+};
+hdr.appendChild(btn);hdr.onclick=(e)=>{if(e.target.closest("button"))return;btn.click();};
+        hdr.style.cursor = "pointer";
+        hdr.onclick = e => {
+          if (e.target.closest("button") && e.target !== btn) return;
+          if (collapsedRecs.has(rid)) collapsedRecs.delete(rid);
+          else collapsedRecs.add(rid);
+          render();
+        };
+      }
+      btn.textContent = isCollapsed ? "▸ Expand" : "▾ Collapse";
+    });
+  };
+  render();
+})();
+</script>
+
+<style>
+  .sp-howto-card { background: var(--card,#1e293b); border: 1px solid var(--border,#334155); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  .sp-howto-card h2 { margin: 0 0 6px; font-size: 18px; color: var(--text,#f8fafc); }
+  .sp-howto-card p.sub { margin: 0 0 14px; color: var(--muted,#94a3b8); font-size: 13px; }
+  .sp-howto-step { margin: 0; padding-left: 18px; line-height: 1.65; font-size: 13.5px; color: var(--text,#f8fafc); }
+  .sp-howto-step li { margin-bottom: 6px; }
+  .sp-kbd { padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.08); border: 1px solid var(--border,#334155); font-family: monospace; font-size: 12px; }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<script>window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");
+(function(){
+  const tabBar = document.querySelector(".sp-tabs");
+  const grid = document.querySelector(".grid-2") || document.body;
+  if (!tabBar || document.getElementById("howtoSection")) return;
+
+  // Create dedicated How-To Guide section
+  const sec = document.createElement("section");
+  sec.id = "howtoSection";
+  sec.className = "card sp-howto-card sp-hidden-tab";
+  sec.innerHTML = `
+    <h2>📖 How to Use Smart Pantry & Meal Planner</h2>
+    <p class="sub">Everything runs locally in your browser—your pantry items and custom recipes auto-save automatically.</p>
+
+        <details class="sp-accordion" open>
+      <summary>Step 1: Stock Your Pantry (My Pantry Tab)</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>Quick-Add Pantry Staples:</strong> Open <strong>My Pantry</strong> and tap any staple chip (Meat, Produce, Dairy, Pantry, Spices, or <em>Suggested from Your Recipes</em>) to toggle it in or out of stock.</li>
+          <li><strong>Custom Items &amp; Permanent Staples:</strong> Use the top input bar to add one-off ingredients, or use the bottom <strong>+ Save Staple / - Remove Staple</strong> bar to permanently customize your quick-add buttons.</li>
+          <li><strong>Manage Large Inventories:</strong> Expand <strong>Current Pantry Inventory</strong> to see your live stock count in a scrollable pill grid, filter items by name, sort A–Z / Z–A / Recent, or click <strong>×</strong> on any pill to remove it.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sp-accordion" open>
+      <summary>Step 2: Match &amp; Plan Meals (Crock-Pot Recipes Tab)</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>Filter by Readiness:</strong> Use the filter pills to view <strong>All</strong> recipes, <strong>Ready Now</strong> (0 missing ingredients), <strong>Almost Ready</strong> (1–2 missing), or search by recipe/ingredient name.</li>
+          <li><strong>Add Missing Ingredients:</strong> Click <strong>+ Add Missing to Shopping List</strong> on any recipe card to send only the ingredients you don't already have straight to your shopping list.</li>
+          <li><strong>Custom Recipes &amp; Core Reset:</strong> Click <strong>+ Add Custom Recipe</strong> to save your own slow-cooker meals, or use <strong>Wipe &amp; Reset to Core 8</strong> anytime to restore the original 8 starter recipes.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sp-accordion" open>
+      <summary>Step 3: Shop by Aisle &amp; Use Leftovers (Shopping List &amp; AI Tabs)</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>Aisle-Grouped Shopping List:</strong> Open <strong>Shopping List</strong> to see missing items automatically sorted by grocery aisle, check items off as you shop, or move purchased items straight into your pantry.</li>
+          <li><strong>Leftover Chef (Local AI):</strong> Open <strong>Leftover Chef (AI)</strong> to generate 2 quick meal ideas from your current stock using a local <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> instance (e.g., <code>llama3.2</code>) running on your machine.</li>
+          <li><strong>All Sections View:</strong> Click <strong>All Sections</strong> in the navigation bar whenever you want to view every panel on one continuous page.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sp-accordion" open>
+      <summary>Step 4: Backups, Sharing &amp; Offline Privacy</summary>
+      <div class="sp-accordion-body">
+        <ul class="sp-howto-step">
+          <li><strong>Save or Transfer Your Kitchen Data:</strong> Click <strong>Export JSON</strong> in the top-right header to download a full backup of your pantry, custom staples, recipes, leftovers, and shopping list.</li>
+          <li><strong>Restore Anytime:</strong> Click <strong>Import JSON</strong> to load a saved backup file on any browser or device.</li>
+          <li><strong>Private &amp; Shareable Link:</strong> Everything saves automatically in your browser's <code>localStorage</code>—anyone you share the link with starts with a clean, private starter pantry with zero accounts or popups.</li>
+        </ul>
+      </div>
+    </details>
+  `;
+  grid.appendChild(sec);
+
+  // Wire How-To tab into the sticky navigation bar
+  const howBtn = document.createElement("button");
+  howBtn.type = "button";
+  howBtn.className = "sp-tab-btn";
+  howBtn.dataset.tab = "howto";
+  howBtn.textContent = "📖 How-To Guide";
+
+  const allBtn = tabBar.querySelector('[data-tab="all"]');
+  if (allBtn) tabBar.insertBefore(howBtn, allBtn);
+  else tabBar.appendChild(howBtn);
+
+  // Hook into tab clicks so How-To shows/hides cleanly alongside other tabs
+  tabBar.addEventListener("click", e => {
+    const btn = e.target.closest(".sp-tab-btn");
+    if (!btn) return;
+    const key = btn.dataset.tab;
+    if (key === "howto") {
+      tabBar.querySelectorAll(".sp-tab-btn").forEach(b => b.classList.toggle("active", b === howBtn));
+      document.querySelectorAll("section.card").forEach(s => s.classList.toggle("sp-hidden-tab", s !== sec));
+    } else if (key === "all") {
+      sec.classList.remove("sp-hidden-tab");
+    } else {
+      sec.classList.add("sp-hidden-tab");
+    }
+  });
+})();
+</script>
+
+<style>
+  #spPrintSheet { display: none; }
+  @media print {
+    @page { size: letter portrait; margin: 0.38in; }
+    html, body { background: #fff !important; color: #111 !important; margin: 0 !important; padding: 0 !important; max-width: 100% !important; height: auto !important; }
+    body > *:not(#spPrintSheet) { display: none !important; }
+    #spPrintSheet { display: block !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111; }
+    .sp-pdf-hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 10px; }
+    .sp-pdf-hdr h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .sp-pdf-meta { font-size: 11px; color: #444; font-weight: 600; }
+    .sp-pdf-grid { column-count: 2; column-gap: 22px; }
+    .sp-pdf-aisle { break-inside: avoid; margin-bottom: 11px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; background: #fff; }
+    .sp-pdf-aisle h3 { margin: 0 0 5px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; }
+    .sp-pdf-list { list-style: none; margin: 0; padding: 0; }
+    .sp-pdf-list li { display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; line-height: 1.32; padding: 2px 0; border-bottom: 1px dotted #e2e8f0; }
+    .sp-pdf-list li:last-child { border-bottom: none; }
+    .sp-pdf-list li.done { color: #64748b; text-decoration: line-through; }
+    .sp-pdf-box { font-size: 12px; line-height: 1.1; font-weight: 700; }
+    .sp-pdf-compact .sp-pdf-list li { font-size: 10px; line-height: 1.2; padding: 1px 0; }
+    .sp-pdf-compact .sp-pdf-aisle { margin-bottom: 7px; padding: 5px 8px; }
+  }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<script>window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");
+(function(){
+  const shopEl = document.getElementById("shoppingContainer");
+  if (!shopEl || document.getElementById("btnExportShopPdf")) return;
+
+  // Create printable single-page container
+  const sheet = document.createElement("div");
+  sheet.id = "spPrintSheet";
+  document.body.appendChild(sheet);
+
+  function exportShoppingPdf() {
+    if (!Array.isArray(shoppingList) || shoppingList.length === 0) {
+      alert("Your shopping list is empty—add items or click '+ Add Missing to List' on a recipe first!");
+      return;
+    }
+
+    const aisles = ["Produce", "Meat & Dairy", "Canned & Dry Goods", "Sauces & Spices"];
+    const grouped = {};
+    shoppingList.forEach(item => {
+      const a = item.aisle || "Other";
+      if (!grouped[a]) grouped[a] = [];
+      grouped[a].push(item);
+    });
+    Object.keys(grouped).forEach(k => { if (!aisles.includes(k)) aisles.push(k); });
+
+    const today = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    const uncheckedCount = shoppingList.filter(i => !i.checked).length;
+    const isDense = shoppingList.length > 34;
+
+    sheet.className = isDense ? "sp-pdf-compact" : "";
+    sheet.innerHTML = "";
+
+    const hdr = document.createElement("div");
+    hdr.className = "sp-pdf-hdr";
+    const h1 = document.createElement("h1");
+    h1.textContent = "🛒 Smart Pantry — Grocery List";
+    const meta = document.createElement("div");
+    meta.className = "sp-pdf-meta";
+    meta.textContent = today + "  •  " + uncheckedCount + " to buy (" + shoppingList.length + " total)";
+    hdr.append(h1, meta);
+
+    const grid = document.createElement("div");
+    grid.className = "sp-pdf-grid";
+
+    aisles.forEach(aisle => {
+      const items = grouped[aisle];
+      if (!items || !items.length) return;
+      items.sort((a, b) => (a.checked === b.checked) ? a.name.localeCompare(b.name) : (a.checked ? 1 : -1));
+
+      const card = document.createElement("div");
+      card.className = "sp-pdf-aisle";
+      const h3 = document.createElement("h3");
+      h3.textContent = aisle + " (" + items.length + ")";
+      const ul = document.createElement("ul");
+      ul.className = "sp-pdf-list";
+
+      items.forEach(it => {
+        const li = document.createElement("li");
+        if (it.checked) li.className = "done";
+        const box = document.createElement("span");
+        box.className = "sp-pdf-box";
+        box.textContent = it.checked ? "☑" : "☐";
+        const txt = document.createElement("span");
+        txt.textContent = it.name;
+        li.append(box, txt);
+        ul.appendChild(li);
+      });
+
+      card.append(h3, ul);
+      grid.appendChild(card);
+    });
+
+    sheet.append(hdr, grid); if (typeof window.spAppendChosenRecipesToPrintSheet === "function") { window.spAppendChosenRecipesToPrintSheet(); }
+    window.print();
+  }
+
+  // Add Export PDF button into Shopping List action bar or filter bar
+  const shopCard = shopEl.closest("section.card") || shopEl.parentElement;
+  const targetRow = shopCard.querySelector(".sp-filter-bar") || shopEl.parentElement;
+  const pdfBtn = document.createElement("button");
+  pdfBtn.id = "btnExportShopPdf";
+  pdfBtn.type = "button";
+  pdfBtn.textContent = "📄 Export 1-Page PDF";
+  pdfBtn.style.cssText = "padding:7px 12px;border-radius:7px;border:1px solid var(--accent,#10b981);background:rgba(16,185,129,0.14);color:var(--text,#f8fafc);font-size:12.5px;font-weight:700;cursor:pointer;";
+  pdfBtn.onclick = exportShoppingPdf;
+  targetRow.appendChild(pdfBtn);
+})();
+</script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  button, select, input { font-family: inherit; }
+  .sp-tab-btn, .sp-pill, .sp-sec-toggle, .sp-rec-toggle { min-height: 36px; touch-action: manipulation; }
+  @media (max-width: 640px) {
+    body { padding: 10px 10px 56px !important; }
+    .sp-tabs { gap: 6px; padding: 8px; top: 4px; }
+    .sp-tab-btn { padding: 8px 10px; font-size: 12.5px; flex: 1 1 auto; justify-content: center; }
+    .sp-filter-bar { flex-direction: column; align-items: stretch; }
+    .sp-filter-bar input, .sp-filter-bar select, .sp-filter-bar button { width: 100% !important; max-width: 100% !important; }
+  }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<script>window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");window.onerror=function(m,u,l){const d=document.getElementById("recipesContainer");if(d)d.innerHTML="<div style=\"color:#ff7b72;padding:12px;border:1px solid #ff7b72;border-radius:8px;\">Startup Error (line "+l+"): "+m+"</div>";};window.mealPlan=JSON.parse(localStorage.getItem("smartPantry_mealPlan")||"[]");window.pendingPantry=JSON.parse(localStorage.getItem("smartPantry_pending")||"[]");
+(function finalizeProduction(){
+  // Ensure Ctrl+P / Cmd+P always triggers the 1-page grocery PDF layout
+  window.addEventListener("beforeprint", () => {
+    const pdfBtn = document.getElementById("btnExportShopPdf");
+    const sheet = document.getElementById("spPrintSheet");
+    if (pdfBtn && sheet && !sheet.innerHTML.trim() && Array.isArray(shoppingList) && shoppingList.length) {
+      pdfBtn.click();
+    }
+  });
+
+  // Scroll smoothly to top when switching main navigation tabs on mobile
+  const tabBar = document.querySelector(".sp-tabs");
+  if (tabBar) {
+    tabBar.addEventListener("click", e => {
+      if (e.target.closest(".sp-tab-btn") && window.scrollY > 120) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  }
+})();
+</script>
+
+<script id="sp-ollama-query-toggle">
+(function() {
+  function initOllamaToggleAndQuery() {
+    var sec = document.getElementById('ollamaSection');
+    if (!sec) return;
+
+    // Default hidden until toggled on (or remembers last toggle state)
+    var isOpen = localStorage.getItem('sp_ollama_open') === '1';
+    sec.style.display = isOpen ? 'block' : 'none';
+
+    function toggleOllamaBox() {
+      var currentlyHidden = sec.style.display === 'none';
+      sec.style.display = currentlyHidden ? 'block' : 'none';
+      localStorage.setItem('sp_ollama_open', currentlyHidden ? '1' : '0');
+      if (currentlyHidden) sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Add toggle button right next to '+ New Recipe' in 'Recipes'
+    var newRecBtn = Array.from(document.querySelectorAll('button')).find(function(b) {
+      return b.textContent && b.textContent.indexOf('New Recipe') !== -1;
+    });
+    if (newRecBtn && !document.getElementById('spToggleOllamaBtn')) {
+      var tBtn = document.createElement('button');
+      tBtn.id = 'spToggleOllamaBtn';
+      tBtn.type = 'button';
+      tBtn.textContent = '🤖 Suggest Recipe (AI)';
+      tBtn.style.cssText = 'margin-left:8px;padding:5px 11px;border-radius:8px;font-size:0.82rem;font-weight:600;background:rgba(168,85,247,0.16);color:#c084fc;border:1px solid rgba(168,85,247,0.45);cursor:pointer;';
+      tBtn.onclick = toggleOllamaBox;
+      newRecBtn.parentNode.insertBefore(tBtn, newRecBtn.nextSibling);
+    }
+
+    // Add a close/hide button in the Ollama section header too
+    var secHeader = sec.querySelector('h2, .card-header, div');
+    if (secHeader && !document.getElementById('spHideOllamaBtn')) {
+      var hBtn = document.createElement('button');
+      hBtn.id = 'spHideOllamaBtn';
+      hBtn.type = 'button';
+      hBtn.textContent = 'Hide AI';
+      hBtn.style.cssText = 'float:right;padding:3px 9px;font-size:0.78rem;border-radius:6px;background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.15);cursor:pointer;';
+      hBtn.onclick = toggleOllamaBox;
+      secHeader.appendChild(hBtn);
+    }
+
+    // Inject custom query box + structured JSON recipe generator with '+ Save to Recipes' button
+    if (!document.getElementById('spOllamaQueryBox')) {
+      var qWrap = document.createElement('div');
+      qWrap.id = 'spOllamaQueryBox';
+      qWrap.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);';
+      qWrap.innerHTML =
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+          '<input type="text" id="spOllamaQueryInput" placeholder="Ask Ollama for a recipe (e.g., creamy chicken crock-pot meal, spicy beef chili)..." style="flex:1;min-width:220px;" />' +
+          '<button type="button" id="spOllamaAskBtn" class="primary" style="background:#7e22ce;border-color:#9333ea;">Generate Recipe</button>' +
+        '</div>' +
+        '<div id="spOllamaQueryResult" style="display:none;padding:10px;border-radius:8px;background:rgba(0,0,0,0.25);border:1px solid rgba(168,85,247,0.3);font-size:0.86rem;"></div>';
+      sec.appendChild(qWrap);
+
+      document.getElementById('spOllamaAskBtn').onclick = async function() {
+        var qInput = document.getElementById('spOllamaQueryInput');
+        var resBox = document.getElementById('spOllamaQueryResult');
+        var modelEl = sec.querySelector('input[type="text"]');
+        var model = (modelEl && modelEl.value.trim()) ? modelEl.value.trim() : 'llama3.2';
+        var query = (qInput.value || '').trim() || 'Suggest a delicious Crock-Pot recipe using my pantry';
+        var stockList = (typeof pantry !== 'undefined') ? Array.from(pantry).join(', ') : '';
+
+        resBox.style.display = 'block';
+        resBox.innerHTML = '<span style="color:#c084fc;">⏳ Asking local Ollama (' + model + ')...</span>';
+
+        var prompt = 'You are a helpful chef. User request: "' + query + '". ' +
+          (stockList ? 'Available pantry ingredients: ' + stockList + '. ' : '') +
+          'Respond ONLY with valid JSON (no markdown, no extra text) in this exact format: ' +
+          '{"name":"Recipe Title","category":"Slow-Cooker","ingredients":["item 1","item 2","item 3"],"instructions":"Step-by-step cooking instructions."}';
+
+        try {
+          var resp = await fetch('http://localhost:11434/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: model, prompt: prompt, stream: false, format: 'json' })
+          });
+          if (!resp.ok) throw new Error('Ollama returned HTTP ' + resp.status);
+          var data = await resp.json();
+          var parsed = JSON.parse(data.response);
+          if (!parsed.name || !Array.isArray(parsed.ingredients)) throw new Error('Unexpected recipe JSON format');
+
+          resBox.innerHTML = '';
+          var title = document.createElement('div');
+          title.style.cssText = 'font-weight:700;font-size:1rem;color:#4ade80;margin-bottom:4px;';
+          title.textContent = parsed.name + ' (' + (parsed.category || 'Slow-Cooker') + ')';
+
+          var ing = document.createElement('div');
+          ing.style.cssText = 'color:#cbd5e1;margin-bottom:6px;';
+          ing.innerHTML = '<strong>Ingredients:</strong> ' + parsed.ingredients.join(', ');
+
+          var inst = document.createElement('div');
+          inst.style.cssText = 'color:#94a3b8;margin-bottom:10px;white-space:pre-wrap;';
+          inst.textContent = parsed.instructions || '';
+
+          var saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'primary';
+          saveBtn.textContent = '+ Save to My Recipes';
+          saveBtn.onclick = function() {
+            if (typeof recipes !== 'undefined' && typeof saveAll === 'function') {
+              recipes.unshift({
+                id: 'ai_' + Date.now(),
+                name: parsed.name,
+                category: parsed.category || 'Slow-Cooker',
+                ingredients: parsed.ingredients.map(function(x) { return String(x).trim().toLowerCase(); }),
+                instructions: parsed.instructions || ''
+              });
+              saveAll();
+              saveBtn.textContent = '✓ Saved to My Recipes!';
+              saveBtn.disabled = true;
+            }
+          };
+
+          resBox.appendChild(title);
+          resBox.appendChild(ing);
+          resBox.appendChild(inst);
+          resBox.appendChild(saveBtn);
+        } catch (err) {
+          resBox.innerHTML = '<span style="color:#ff7b72;">⚠️ Could not reach local Ollama at http://localhost:11434 (' + err.message + '). Make sure Ollama is running locally with OLLAMA_ORIGINS="*" if opening from file://.</span>';
+        }
+      };
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initOllamaToggleAndQuery);
+  } else {
+    initOllamaToggleAndQuery();
+  }
+})();
+</script>
+<style id="sp-light-blue-theme">
+  :root {
+    --bg: #eef5fc !important;
+    --card: #ffffff !important;
+    --border: #c7d9ee !important;
+    --text: #0f172a !important;
+    --muted: #475569 !important;
+    --green: #16a34a !important;
+    --blue: #2563eb !important;
+    --warn: #d97706 !important;
+    --danger: #dc2626 !important;
+  }
+  body {
+    background: linear-gradient(180deg, #e3effb 0%, #f4f8fd 100%) !important;
+    color: #0f172a !important;
+  }
+  .card, section.card {
+    background: #ffffff !important;
+    border: 1px solid #c7d9ee !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06) !important;
+  }
+  h1, h2, h3, strong {
+    color: #0f172a !important;
+  }
+  .sub, label, th {
+    color: #475569 !important;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    background: #f8fbff !important;
+    color: #0f172a !important;
+    border: 1px solid #bfd3ea !important;
+  }
+  input::placeholder, textarea::placeholder {
+    color: #64748b !important;
+  }
+  button {
+    background: #f1f6fd !important;
+    color: #1e3a8a !important;
+    border: 1px solid #bfd3ea !important;
+  }
+  button:hover {
+    background: #e0ecfb !important;
+  }
+  button.primary {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #1d4ed8 !important;
+  }
+  button.primary:hover {
+    background: #1d4ed8 !important;
+  }
+  /* Navigation bar & tabs */
+  #spNavBar, .sp-tab-bar {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: #bfd3ea !important;
+  }
+  .sp-tab-btn {
+    background: #eff6ff !important;
+    color: #1e40af !important;
+    border-color: #bfdbfe !important;
+  }
+  .sp-tab-btn.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #1d4ed8 !important;
+  }
+  /* Pantry & Recipe chips/cards */
+  .chip {
+    background: #f1f7fe !important;
+    color: #1e3a8a !important;
+    border: 1px solid #c3d8f0 !important;
+  }
+  .chip.active, .chip.in-stock {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    border-color: #86efac !important;
+  }
+  .recipe-card, .sp-mp-card {
+    background: #f8fbff !important;
+    border: 1px solid #c7d9ee !important;
+    color: #0f172a !important;
+  }
+  .sp-mp-card strong {
+    color: #1e3a8a !important;
+  }
+  .ing-pill-have {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    border-color: #86efac !important;
+  }
+  .ing-pill-miss {
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+    border-color: #fca5a5 !important;
+  }
+  .ing-pill-onlist {
+    background: #dbeafe !important;
+    color: #1e40af !important;
+    border-color: #93c5fd !important;
+  }
+  /* Shopping List table & badges */
+  .sp-shop-table td {
+    border-bottom: 1px solid #e2ecf7 !important;
+    color: #0f172a !important;
+  }
+  .sp-shop-table tr:hover td {
+    background: #f1f7fe !important;
+  }
+  .sp-aisle-badge {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border-color: #bae6fd !important;
+  }
+  .sp-for-tag {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border-color: #93c5fd !important;
+  }
+  .sp-btn-bought {
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    border-color: #86efac !important;
+  }
+  .sp-btn-del {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border-color: #fca5a5 !important;
+  }
+  /* Collapsible main section styling */
+  .sp-sec-hdr-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .sp-sec-toggle-btn {
+    padding: 4px 10px !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    border-radius: 7px !important;
+    background: #e0edfc !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+    white-space: nowrap;
+  }
+  .card.sp-section-collapsed > *:not(.sp-sec-keep) {
+    display: none !important;
+  }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<script id="sp-section-collapse-js">
+(function() {
+  function initCollapsibleSections() {
+    var saved = {};
+    var order = [];
+    try { saved = JSON.parse(localStorage.getItem('sp_collapsed_sections') || '{}'); } catch (e) {}
+    try { order = JSON.parse(localStorage.getItem('sp_section_order') || '[]'); } catch (e) {}
+
+    var cards = Array.from(document.querySelectorAll('.card, section.card'));
+    if (!cards.length) return;
+
+    // Ensure the parent container of the cards is a flex column so CSS 'order' always moves sections reliably
+    var container = cards[0].parentNode;
+    if (container) {
+      container.style.display = 'flex';
+      container.style.flexDirection = 'column';
+      container.style.gap = '14px';
+    }
+
+    cards.forEach(function(card, idx) {
+      var h2 = card.querySelector('h2');
+      var raw = h2 ? (h2.textContent || '').replace(/^\d+\.\s*/, '').trim().slice(0, 24) : ('card_' + idx);
+      card.dataset.spSecId = raw || ('card_' + idx);
+    });
+
+    // Apply saved order if available
+    if (Array.isArray(order) && order.length) {
+      order.forEach(function(secId) {
+        var match = cards.find(function(c) { return c.dataset.spSecId === secId; });
+        if (match && match.parentNode === container) {
+          container.appendChild(match);
+        }
+      });
+    }
+
+    function getOrderedCards() {
+      return Array.from(container.children).filter(function(el) {
+        return el.matches && el.matches('.card, section.card');
+      });
+    }
+
+    function syncOrderAndArrows() {
+      var list = getOrderedCards();
+      list.forEach(function(card, i) {
+        card.style.order = String(i);
+        var up = card.querySelector('.sp-sec-up');
+        var dn = card.querySelector('.sp-sec-dn');
+        if (up) {
+          up.disabled = (i === 0);
+          up.style.opacity = (i === 0) ? '0.35' : '1';
+          up.style.cursor = (i === 0) ? 'default' : 'pointer';
+        }
+        if (dn) {
+          dn.disabled = (i === list.length - 1);
+          dn.style.opacity = (i === list.length - 1) ? '0.35' : '1';
+          dn.style.cursor = (i === list.length - 1) ? 'default' : 'pointer';
+        }
+      });
+      localStorage.setItem('sp_section_order', JSON.stringify(list.map(function(c) { return c.dataset.spSecId; })));
+    }
+
+    cards.forEach(function(card) {
+      var h2 = card.querySelector('h2');
+      if (!h2 || card.dataset.spCollapsibleReady === '1') return;
+      card.dataset.spCollapsibleReady = '1';
+
+      var secKey = card.dataset.spSecId;
+      var parentDiv = h2.parentElement;
+      var hasInlineControls = parentDiv && parentDiv !== card && parentDiv.querySelector('button');
+      var hdrContainer = hasInlineControls ? parentDiv : h2;
+      hdrContainer.classList.add('sp-sec-keep');
+
+      // Keep any text input inside the collapsible body rather than the header row
+      if (hasInlineControls) {
+        Array.from(parentDiv.querySelectorAll('input')).forEach(function(inp) {
+          card.insertBefore(inp, parentDiv.nextSibling);
+        });
+      }
+
+      var ctrlGroup = document.createElement('div');
+      ctrlGroup.className = 'sp-sec-keep';
+      ctrlGroup.style.cssText = 'display:inline-flex;align-items:center;gap:5px;margin-left:auto;flex-shrink:0;';
+
+      var upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'sp-sec-toggle-btn sp-sec-up';
+      upBtn.textContent = '▲';
+      upBtn.title = 'Move section up';
+      upBtn.onclick = function(e) {
+        e.stopPropagation();
+        var list = getOrderedCards();
+        var idx = list.indexOf(card);
+        if (idx > 0) {
+          container.insertBefore(card, list[idx - 1]);
+          syncOrderAndArrows();
+        }
+      };
+
+      var dnBtn = document.createElement('button');
+      dnBtn.type = 'button';
+      dnBtn.className = 'sp-sec-toggle-btn sp-sec-dn';
+      dnBtn.textContent = '▼';
+      dnBtn.title = 'Move section down';
+      dnBtn.onclick = function(e) {
+        e.stopPropagation();
+        var list = getOrderedCards();
+        var idx = list.indexOf(card);
+        if (idx >= 0 && idx < list.length - 1) {
+          container.insertBefore(list[idx + 1], card);
+          syncOrderAndArrows();
+        }
+      };
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sp-sec-toggle-btn';
+
+      function applyState(collapsed) {
+        card.classList.toggle('sp-section-collapsed', collapsed);
+        btn.textContent = collapsed ? '▸ Expand' : '▾ Collapse';
+      }
+
+      btn.onclick = function(e) {
+        e.stopPropagation();
+        var next = !card.classList.contains('sp-section-collapsed');
+        applyState(next);
+        saved[secKey] = next;
+        localStorage.setItem('sp_collapsed_sections', JSON.stringify(saved));
+      };
+
+      ctrlGroup.appendChild(upBtn);
+      ctrlGroup.appendChild(dnBtn);
+      ctrlGroup.appendChild(btn);
+
+      h2.style.cursor = 'pointer';
+      h2.title = 'Click to expand/collapse section';
+      h2.onclick = function(e) {
+        if (e.target.closest('button')) return;
+        btn.click();
+      };
+
+      if (hdrContainer === h2) {
+        var wrap = document.createElement('div');
+        wrap.className = 'sp-sec-hdr-wrap sp-sec-keep';
+        h2.parentNode.insertBefore(wrap, h2);
+        wrap.appendChild(h2);
+        wrap.appendChild(ctrlGroup);
+      } else {
+        hdrContainer.style.display = 'flex';
+        hdrContainer.style.alignItems = 'center';
+        hdrContainer.style.gap = '10px';
+        hdrContainer.style.flexWrap = 'wrap';
+        hdrContainer.appendChild(ctrlGroup);
+      }
+
+      applyState(!!saved[secKey]);
+    });
+
+    syncOrderAndArrows();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCollapsibleSections);
+  } else {
+    initCollapsibleSections();
+  }
+})();
+</script>
+<style id="sp-widescreen-typography">
+  html {
+    font-size: 15px !important;
+  }
+  body {
+    padding: 16px 24px !important;
+  }
+  body { display: flex !important; flex-direction: column !important; align-items: center !important; padding: 14px 20px !important; }
+  .wrap, .container, main, body > div, body > section, header { max-width: 1760px !important; width: 96% !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; }
+  h1 {
+    font-size: 1.75rem !important;
+  }
+  h2 {
+    font-size: 1.28rem !important;
+  }
+  .sub {
+    font-size: 0.94rem !important;
+  }
+  button {
+    font-size: 0.9rem !important;
+    padding: 7px 13px !important;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    font-size: 0.96rem !important;
+    padding: 9px 12px !important;
+  }
+  .chip, .ing-pill-have, .ing-pill-miss, .ing-pill-onlist {
+    font-size: 0.9rem !important;
+    padding: 5px 11px !important;
+  }
+  .sp-shop-table {
+    font-size: 1rem !important;
+  }
+  .sp-shop-table th {
+    font-size: 0.85rem !important;
+    padding: 10px 12px !important;
+  }
+  .sp-shop-table td {
+    padding: 10px 12px !important;
+  }
+  .sp-aisle-badge, .sp-for-tag {
+    font-size: 0.82rem !important;
+    padding: 3px 9px !important;
+  }
+  /* Keep 2 wider columns in Recipe Masonry */
+  #recipesContainer {
+    column-count: 2 !important;
+    column-gap: 16px !important;
+  }
+  @media (max-width: 820px) {
+    #recipesContainer {
+      column-count: 1 !important;
+    }
+  }
+  /* 2-column Pantry staple category grid */
+  #spPantryCatsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+    margin-top: 8px;
+  }
+  @media (max-width: 820px) {
+    #spPantryCatsGrid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .sp-pantry-cat-box {
+    background: #f8fbff;
+    border: 1px solid #d5e4f5;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .recipe-header .badge, .recipe-header button, .sp-hdr-mp { white-space: nowrap !important; flex-shrink: 0 !important; }
+</style>
+<script id="sp-widescreen-enhancer">
+(function() {
+  function applyWideLayoutHelpers() {
+    // 1. Group Pantry staple categories into a clean 2-column grid
+    var pantryCard = document.querySelector('.card, section.card');
+    if (pantryCard && !document.getElementById('spPantryCatsGrid')) {
+      var catLabels = Array.from(pantryCard.querySelectorAll('.cat-label, .sub')).filter(function(el) {
+        var next = el.nextElementSibling;
+        return next && (next.classList.contains('chips') || next.id === 'suggestedChips');
+      });
+      if (catLabels.length >= 2) {
+        var grid = document.createElement('div');
+        grid.id = 'spPantryCatsGrid';
+        catLabels[0].parentNode.insertBefore(grid, catLabels[0]);
+        catLabels.forEach(function(lbl) {
+          var chipsEl = lbl.nextElementSibling;
+          var box = document.createElement('div');
+          box.className = 'sp-pantry-cat-box';
+          lbl.style.marginTop = '0';
+          box.appendChild(lbl);
+          if (chipsEl) box.appendChild(chipsEl);
+          grid.appendChild(box);
+        });
+      }
+    }
+
+    // 2. Add 'Expand All' and 'Collapse All' quick buttons in the top header
+    var h1 = document.querySelector('h1');
+    if (h1 && !document.getElementById('spGlobalCollapseWrap')) {
+      var hdrRow = h1.parentElement && h1.parentElement.parentElement ? h1.parentElement.parentElement : h1.parentElement;
+      var btnBar = hdrRow ? hdrRow.querySelector('div:last-child') : null;
+      var wrap = document.createElement('div');
+      wrap.id = 'spGlobalCollapseWrap';
+      wrap.style.cssText = 'display:inline-flex;gap:6px;margin-right:8px;vertical-align:middle;';
+
+      var expAll = document.createElement('button');
+      expAll.type = 'button';
+      expAll.textContent = '▸ Expand All';
+      expAll.style.cssText = 'font-size:0.82rem;padding:5px 10px;background:#e0edfc;color:#1d4ed8;border-color:#bfdbfe;font-weight:600;';
+      expAll.onclick = function() {
+        document.querySelectorAll('.card.sp-section-collapsed .sp-sec-toggle-btn:not(.sp-sec-up):not(.sp-sec-dn)').forEach(function(b) { b.click(); });
+      };
+
+      var colAll = document.createElement('button');
+      colAll.type = 'button';
+      colAll.textContent = '▾ Collapse All';
+      colAll.style.cssText = 'font-size:0.82rem;padding:5px 10px;background:#e0edfc;color:#1d4ed8;border-color:#bfdbfe;font-weight:600;';
+      colAll.onclick = function() {
+        document.querySelectorAll('.card:not(.sp-section-collapsed) .sp-sec-toggle-btn:not(.sp-sec-up):not(.sp-sec-dn)').forEach(function(b) { b.click(); });
+      };
+
+      wrap.appendChild(expAll);
+      wrap.appendChild(colAll);
+      if (btnBar && btnBar !== h1.parentElement) {
+        btnBar.insertBefore(wrap, btnBar.firstChild);
+      } else if (h1.parentNode) {
+        h1.parentNode.appendChild(wrap);
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyWideLayoutHelpers);
+  } else {
+    applyWideLayoutHelpers();
+  }
+})();
+</script>
+<script id="sp-section-collapse-js">
+(function() {
+  function initCleanSections() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem('sp_collapsed_sections') || '{}'); } catch (e) {}
+    localStorage.removeItem('sp_section_order');
+
+    var cards = Array.from(document.querySelectorAll('.card, section.card')).filter(function(el) {
+      return !!el.querySelector('h2');
+    });
+    if (!cards.length) return;
+
+    function getSectionType(card) {
+      var txt = (card.querySelector('h2').textContent || '').toLowerCase();
+      if (txt.indexOf('recipe') !== -1) return 'recipes';
+      if (txt.indexOf('pantry') !== -1) return 'pantry';
+      if (txt.indexOf('shopping') !== -1) return 'shopping';
+      return 'other';
+    }
+
+    var priority = { recipes: 0, pantry: 1, shopping: 2, other: 3 };
+    var sortedCards = cards.slice().sort(function(a, b) {
+      return priority[getSectionType(a)] - priority[getSectionType(b)];
+    });
+
+    // Reorder sections in DOM: Recipes at the top, then Pantry, then Shopping List
+    var rootItems = sortedCards.map(function(card) {
+      var node = card;
+      while (node.parentNode && node.parentNode !== document.body && !node.parentNode.matches('.wrap, .container, main')) {
+        node = node.parentNode;
+      }
+      return { card: card, root: node };
+    });
+    var sharedParent = rootItems[0].root.parentNode;
+    if (sharedParent) { sharedParent.style.display = "flex"; sharedParent.style.flexDirection = "column"; sharedParent.style.gap = "14px"; rootItems.forEach(function(item, idx) { item.root.style.order = String(idx); });
+      rootItems.forEach(function(item) {
+        if (item.root.parentNode === sharedParent) {
+          sharedParent.appendChild(item.root);
+        }
+      });
+    }
+
+    sortedCards.forEach(function(card) {
+      var h2 = card.querySelector('h2');
+      if (!h2) return;
+      var type = getSectionType(card);
+
+      // Remove any stale buttons or keep-classes
+      card.querySelectorAll('.sp-sec-ctrl-group, .sp-sec-toggle-btn').forEach(function(el) { el.remove(); });
+      card.querySelectorAll('.sp-sec-keep').forEach(function(el) { el.classList.remove('sp-sec-keep'); });
+
+      // Move any search/quick input out of the H2 header bar into the collapsible card body
+      var h2Parent = h2.parentElement;
+      if (h2Parent && h2Parent !== card) {
+        Array.from(h2Parent.querySelectorAll('input')).forEach(function(inp) {
+          card.insertBefore(inp, h2Parent.nextSibling);
+        });
+      }
+
+      // Dedicated top bar on the outer .card so collapsing hides every child element cleanly
+      var topBar = document.createElement('div');
+      topBar.className = 'sp-sec-hdr-wrap sp-sec-keep';
+      topBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-bottom:8px;';
+      card.insertBefore(topBar, card.firstChild);
+      topBar.appendChild(h2);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sp-sec-toggle-btn';
+      btn.style.cssText = 'margin-left:auto;flex-shrink:0;';
+
+      function applyState(collapsed) {
+        card.classList.toggle('sp-section-collapsed', collapsed);
+        btn.textContent = collapsed ? '▸ Expand' : '▾ Collapse';
+        topBar.style.marginBottom = collapsed ? '0' : '8px';
+      }
+
+      btn.onclick = function(e) {
+        e.stopPropagation();
+        var next = !card.classList.contains('sp-section-collapsed');
+        applyState(next);
+        saved[type] = next;
+        localStorage.setItem('sp_collapsed_sections', JSON.stringify(saved));
+      };
+
+      h2.style.cursor = 'pointer';
+      h2.style.margin = '0';
+      h2.title = 'Click to expand/collapse section';
+      h2.onclick = function(e) {
+        if (e.target.closest('button')) return;
+        btn.click();
+      };
+
+      topBar.appendChild(btn);
+      applyState(!!saved[type]);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCleanSections);
+  } else {
+    initCleanSections();
+  }
+})();
+</script>
+<style id="sp-pdf-page2-style">
+  @media print {
+    .sp-pdf-page2 {
+      page-break-before: always !important;
+      break-before: page !important;
+      padding-top: 2px;
+    }
+    .sp-pdf-page2 .sp-pdf-hdr {
+      margin-bottom: 6px !important;
+      padding-bottom: 4px !important;
+    }
+    .sp-pdf-page2 .sp-pdf-hdr h1 {
+      font-size: 16px !important;
+      margin: 0 !important;
+    }
+    .sp-pdf-rec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+    .sp-pdf-rec-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 6px 8px;
+      background: #fff;
+    }
+    .sp-pdf-rec-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3px;
+      margin: 0 0 4px 0;
+    }
+    .sp-pdf-rec-card div {
+      font-size: 9.5px !important;
+      line-height: 1.28 !important;
+    }
+    .sp-pdf-rec-ing {
+      font-size: 9.5px !important;
+      line-height: 1.28 !important;
+      margin: 0 0 4px 0 !important;
+      padding-left: 13px !important;
+    }
+    .sp-pdf-rec-ing li {
+      margin-bottom: 1px !important;
+    }
+    .sp-pdf-rec-inst {
+      font-size: 9.2px !important;
+      line-height: 1.28 !important;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+  }
+</style>
+<script id="sp-pdf-page2-js">
+(function() {
+  window.spAppendChosenRecipesToPrintSheet = function appendChosenRecipesToPrintSheet() {
+    var sheet = document.getElementById('spPrintSheet');
+    if (!sheet) return;
+    var oldP2 = sheet.querySelector('.sp-pdf-page2');
+    if (oldP2) oldP2.remove();
+
+    var planIds = [];
+    if (typeof window.mealPlan !== 'undefined' && Array.isArray(window.mealPlan) && window.mealPlan.length) {
+      planIds = window.mealPlan;
+    } else {
+      try { planIds = JSON.parse(localStorage.getItem('smartPantry_mealPlan') || '[]'); } catch (e) {}
+    }
+
+    var allRecs = [];
+    if (typeof window.recipes !== 'undefined' && Array.isArray(window.recipes) && window.recipes.length) {
+      allRecs = window.recipes;
+    } else {
+      try { allRecs = JSON.parse(localStorage.getItem('smartPantry_recipes') || '[]'); } catch (e) {}
+    }
+
+    var chosen = planIds.map(function(id) {
+      return allRecs.find(function(r) { return String(r.id) === String(id); });
+    }).filter(Boolean);
+    if (!chosen.length) return;
+
+    var scale = (typeof window.batchScale === 'number' && window.batchScale > 0) ? window.batchScale : 1;
+
+    var p2 = document.createElement('div');
+    p2.className = 'sp-pdf-page2';
+
+    var hdr = document.createElement('div');
+    hdr.className = 'sp-pdf-hdr';
+    var h1 = document.createElement('h1');
+    h1.textContent = "This Week's Chosen Recipes";
+    var meta = document.createElement('div');
+    meta.className = 'sp-pdf-meta';
+    meta.textContent = chosen.length + (chosen.length === 1 ? ' Meal Planned' : ' Meals Planned');
+    hdr.appendChild(h1);
+    hdr.appendChild(meta);
+    p2.appendChild(hdr);
+
+    var grid = document.createElement('div');
+    grid.className = 'sp-pdf-rec-grid';
+
+    chosen.forEach(function(r) {
+      var card = document.createElement('div');
+      card.className = 'sp-pdf-rec-card';
+
+      var title = document.createElement('h3');
+      title.className = 'sp-pdf-rec-title';
+      title.textContent = r.name;
+      card.appendChild(title);
+
+      // 1. Time & Temperature banner (⏱ Prep: ... | Crock-Pot: ...)
+      if (r.timeTemp) {
+        var tt = document.createElement('div');
+        tt.style.cssText = 'color:#1d4ed8;font-weight:700;font-size:11px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #cbd5e1;';
+        tt.textContent = '⏱ ' + r.timeTemp;
+        card.appendChild(tt);
+      }
+
+      // 2. Exact Measurements (scaled to batchScale)
+      if (Array.isArray(r.measured) && r.measured.length) {
+        var mh = document.createElement('div');
+        mh.style.cssText = 'font-weight:700;font-size:11.5px;color:#15803d;margin-bottom:3px;';
+        mh.textContent = 'Exact Measurements (' + scale + 'x batch):';
+        card.appendChild(mh);
+
+        var ul = document.createElement('ul');
+        ul.className = 'sp-pdf-rec-ing';
+        r.measured.forEach(function(m) {
+          var li = document.createElement('li');
+          var st = document.createElement('strong');
+          st.textContent = (Math.round(m.qty * scale * 100) / 100) + ' ' + (m.unit || '');
+          li.appendChild(st);
+          li.appendChild(document.createTextNode(' ' + (m.item || '')));
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      } else if (Array.isArray(r.ingredients) && r.ingredients.length) {
+        var ulFallback = document.createElement('ul');
+        ulFallback.className = 'sp-pdf-rec-ing';
+        r.ingredients.forEach(function(ing) {
+          var li = document.createElement('li');
+          li.textContent = ing;
+          ulFallback.appendChild(li);
+        });
+        card.appendChild(ulFallback);
+      }
+
+      // 3. Numbered Directions
+      var stepsArr = Array.isArray(r.steps) ? r.steps : (Array.isArray(r.directions) ? r.directions : null);
+      if (stepsArr && stepsArr.length) {
+        var dh = document.createElement('div');
+        dh.style.cssText = 'font-weight:700;font-size:11.5px;color:#0f172a;margin:5px 0 3px 0;border-top:1px dotted #cbd5e1;padding-top:4px;';
+        dh.textContent = 'Directions:';
+        card.appendChild(dh);
+
+        stepsArr.forEach(function(step, sIdx) {
+          var stDiv = document.createElement('div');
+          stDiv.style.cssText = 'font-size:10.8px;line-height:1.38;color:#1e293b;margin-bottom:2px;';
+          stDiv.textContent = (/^\d+\./.test(step.trim()) ? '' : (sIdx + 1) + '. ') + step;
+          card.appendChild(stDiv);
+        });
+      } else if (r.instructions || r.directions) {
+        var dh2 = document.createElement('div');
+        dh2.style.cssText = 'font-weight:700;font-size:11.5px;color:#0f172a;margin:5px 0 3px 0;border-top:1px dotted #cbd5e1;padding-top:4px;';
+        dh2.textContent = 'Directions:';
+        card.appendChild(dh2);
+
+        var inst = document.createElement('div');
+        inst.className = 'sp-pdf-rec-inst';
+        inst.style.borderTop = 'none';
+        inst.style.paddingTop = '0';
+        inst.textContent = r.instructions || r.directions;
+        card.appendChild(inst);
+      }
+
+      grid.appendChild(card);
+    });
+
+    p2.appendChild(grid);
+    sheet.appendChild(p2);
+  };
+
+  window.addEventListener('beforeprint', window.spAppendChosenRecipesToPrintSheet);
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
