@@ -564,5 +564,116 @@ const shd=document.getElementById("shoppingContainer");shd.innerHTML="";if(!shop
   });
 })();
 </script>
+
+<style>
+  #spPrintSheet { display: none; }
+  @media print {
+    @page { size: letter portrait; margin: 0.38in; }
+    html, body { background: #fff !important; color: #111 !important; margin: 0 !important; padding: 0 !important; max-width: 100% !important; height: auto !important; }
+    body > *:not(#spPrintSheet) { display: none !important; }
+    #spPrintSheet { display: block !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111; }
+    .sp-pdf-hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 10px; }
+    .sp-pdf-hdr h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .sp-pdf-meta { font-size: 11px; color: #444; font-weight: 600; }
+    .sp-pdf-grid { column-count: 2; column-gap: 22px; }
+    .sp-pdf-aisle { break-inside: avoid; margin-bottom: 11px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; background: #fff; }
+    .sp-pdf-aisle h3 { margin: 0 0 5px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; }
+    .sp-pdf-list { list-style: none; margin: 0; padding: 0; }
+    .sp-pdf-list li { display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; line-height: 1.32; padding: 2px 0; border-bottom: 1px dotted #e2e8f0; }
+    .sp-pdf-list li:last-child { border-bottom: none; }
+    .sp-pdf-list li.done { color: #64748b; text-decoration: line-through; }
+    .sp-pdf-box { font-size: 12px; line-height: 1.1; font-weight: 700; }
+    .sp-pdf-compact .sp-pdf-list li { font-size: 10px; line-height: 1.2; padding: 1px 0; }
+    .sp-pdf-compact .sp-pdf-aisle { margin-bottom: 7px; padding: 5px 8px; }
+  }
+</style>
+<script>
+(function(){
+  const shopEl = document.getElementById("shoppingContainer");
+  if (!shopEl || document.getElementById("btnExportShopPdf")) return;
+
+  // Create printable single-page container
+  const sheet = document.createElement("div");
+  sheet.id = "spPrintSheet";
+  document.body.appendChild(sheet);
+
+  function exportShoppingPdf() {
+    if (!Array.isArray(shoppingList) || shoppingList.length === 0) {
+      alert("Your shopping list is empty—add items or click '+ Add Missing to List' on a recipe first!");
+      return;
+    }
+
+    const aisles = ["Produce", "Meat & Dairy", "Canned & Dry Goods", "Sauces & Spices"];
+    const grouped = {};
+    shoppingList.forEach(item => {
+      const a = item.aisle || "Other";
+      if (!grouped[a]) grouped[a] = [];
+      grouped[a].push(item);
+    });
+    Object.keys(grouped).forEach(k => { if (!aisles.includes(k)) aisles.push(k); });
+
+    const today = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    const uncheckedCount = shoppingList.filter(i => !i.checked).length;
+    const isDense = shoppingList.length > 34;
+
+    sheet.className = isDense ? "sp-pdf-compact" : "";
+    sheet.innerHTML = "";
+
+    const hdr = document.createElement("div");
+    hdr.className = "sp-pdf-hdr";
+    const h1 = document.createElement("h1");
+    h1.textContent = "🛒 Smart Pantry — Grocery List";
+    const meta = document.createElement("div");
+    meta.className = "sp-pdf-meta";
+    meta.textContent = today + "  •  " + uncheckedCount + " to buy (" + shoppingList.length + " total)";
+    hdr.append(h1, meta);
+
+    const grid = document.createElement("div");
+    grid.className = "sp-pdf-grid";
+
+    aisles.forEach(aisle => {
+      const items = grouped[aisle];
+      if (!items || !items.length) return;
+      items.sort((a, b) => (a.checked === b.checked) ? a.name.localeCompare(b.name) : (a.checked ? 1 : -1));
+
+      const card = document.createElement("div");
+      card.className = "sp-pdf-aisle";
+      const h3 = document.createElement("h3");
+      h3.textContent = aisle + " (" + items.length + ")";
+      const ul = document.createElement("ul");
+      ul.className = "sp-pdf-list";
+
+      items.forEach(it => {
+        const li = document.createElement("li");
+        if (it.checked) li.className = "done";
+        const box = document.createElement("span");
+        box.className = "sp-pdf-box";
+        box.textContent = it.checked ? "☑" : "☐";
+        const txt = document.createElement("span");
+        txt.textContent = it.name;
+        li.append(box, txt);
+        ul.appendChild(li);
+      });
+
+      card.append(h3, ul);
+      grid.appendChild(card);
+    });
+
+    sheet.append(hdr, grid);
+    window.print();
+  }
+
+  // Add Export PDF button into Shopping List action bar or filter bar
+  const shopCard = shopEl.closest("section.card") || shopEl.parentElement;
+  const targetRow = shopCard.querySelector(".sp-filter-bar") || shopEl.parentElement;
+  const pdfBtn = document.createElement("button");
+  pdfBtn.id = "btnExportShopPdf";
+  pdfBtn.type = "button";
+  pdfBtn.textContent = "📄 Export 1-Page PDF";
+  pdfBtn.style.cssText = "padding:7px 12px;border-radius:7px;border:1px solid var(--accent,#10b981);background:rgba(16,185,129,0.14);color:var(--text,#f8fafc);font-size:12.5px;font-weight:700;cursor:pointer;";
+  pdfBtn.onclick = exportShoppingPdf;
+  targetRow.appendChild(pdfBtn);
+})();
+</script>
 </body>
 </html>
